@@ -3,9 +3,9 @@
 
   "logo": {
     "type": "kitty-direct",
-    "source": "~/Downloads/butters.png",
+    "source": "~/Pictures/miko/miko-pixelated.png",
     "width": 35,
-    "height": 16
+    "height": 26
   },
 
   "display": {
