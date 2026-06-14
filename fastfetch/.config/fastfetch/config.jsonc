@@ -3,7 +3,7 @@
 
   "logo": {
     "type": "kitty-direct",
-    "source": "~/Downloads/south-park-computer-pixelated.png",
+    "source": "~/dotfiles/fastfetch/.config/fastfetch/south-park-computer-pixelated.png",
     "width": 35,
     "height": 20
   },
