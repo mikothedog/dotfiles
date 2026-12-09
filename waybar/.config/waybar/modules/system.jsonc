@@ -18,7 +18,7 @@
     "network": {
         "interval": 5,
         "format-wifi": "<span font='10'>{signalStrength}%</span> 󰖩",
-        "format-ethernet": "  {ifname}: {ipaddr}/{cidr}",
+        "format-ethernet": "<span font='10'>Ok</span> ",
         "format-disconnected": "⚠  Disconnected",
         "tooltip-format": "{essid}: {ipaddr}",
         "on-click": "ghostty -e impala"
