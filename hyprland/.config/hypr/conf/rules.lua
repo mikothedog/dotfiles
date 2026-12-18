@@ -1,5 +1,15 @@
 -- Window Rules
 -- See https://wiki.hypr.land/Configuring/Basics/Window-Rules/
+hl.window_rule({
+	name = "mikocal-drawer",
+	match = {
+		class = "local.mikocal.app",
+	},
+	float = true,
+	pin = true,
+	size = { "monitor_w*0.5", "monitor_h-50" },
+	center = true,
+})
 
 hl.window_rule({
 	name = "ghostty-opacity",
