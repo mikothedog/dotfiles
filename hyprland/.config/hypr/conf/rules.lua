@@ -105,5 +105,5 @@ hl.window_rule({
 -- See https://wiki.hypr.land/Configuring/Basics/Workspace-Rules/
 
 -- Smart gaps: remove gaps when only one window is present
-hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
-hl.workspace_rule({ workspace = "f[1]", gaps_out = 0, gaps_in = 0 })
+-- hl.workspace_rule({ workspace = "w[tv1]", gaps_out = 0, gaps_in = 0 })
+-- hl.workspace_rule({ workspace = "f[1]", gaps_out = 0, gaps_in = 0 })
