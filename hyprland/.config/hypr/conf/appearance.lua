@@ -3,9 +3,9 @@
 hl.config({
 	general = {
 		gaps_in = 5,
-		gaps_out = 15,
+		gaps_out = 8,
 
-		border_size = 2,
+		border_size = 0,
 
 		-- Colors: hex strings "rgb(rrggbb)" or "rgba(rrggbbaa)"
 		-- Original: rgb(224,218,220) -> rgb(e0dadc), rgb(240,211,223) -> rgb(f0d3df)
@@ -20,7 +20,7 @@ hl.config({
 	},
 
 	decoration = {
-		rounding = 0,
+		rounding = 5,
 
 		active_opacity = 1.0,
 		inactive_opacity = 0.9,
