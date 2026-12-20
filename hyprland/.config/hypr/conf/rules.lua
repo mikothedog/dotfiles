@@ -7,8 +7,11 @@ hl.window_rule({
 	},
 	float = true,
 	pin = true,
-	size = { "monitor_w*0.5", "monitor_h-50" },
+	size = { "monitor_w*0.5", "monitor_h-53" },
 	center = true,
+	border_size = 0,
+	rounding = 10,
+	rounding_power = 1.75,
 })
 
 hl.window_rule({
