@@ -1,12 +1,14 @@
 """Provide memory, battery and system-control modules for Waybar."""
 
 from html import escape
+import heapq
 import json
 import os
 from pathlib import Path
 import shutil
 import subprocess
 import sys
+import time
 from tempfile import NamedTemporaryFile
 
 
@@ -38,24 +40,25 @@ def memory():
     except (OSError, KeyError, ValueError, IndexError):
         emit("MEM —", "Memory information unavailable", "unavailable")
         return
-    try:
-        rows = subprocess.run(("ps", "-e", "-o", "rss=,comm=", "--sort=-rss"),
-                              capture_output=True, text=True, errors="replace",
-                              check=True, timeout=2).stdout.splitlines()
-        consumers = []
-        for row in rows:
-            rss, name = row.strip().split(maxsplit=1)
-            kib = int(rss)
-            if kib == 0:
-                break
-            size = gib(kib) if kib >= 1024**2 else f"{kib / 1024:.1f} MiB"
-            consumers.append(f"{escape(name)} · {size}")
-            if len(consumers) == 3:
-                break
-        tooltip = "Largest resident memory consumers\n" + "\n".join(consumers)
-    except (OSError, ValueError, subprocess.SubprocessError):
-        tooltip = "Resident memory consumers unavailable"
+    consumers = []
+    for kib, name in heapq.nlargest(3, resident_processes()):
+        size = gib(kib) if kib >= 1024**2 else f"{kib / 1024:.1f} MiB"
+        consumers.append(f"{escape(name)} · {size}")
+    tooltip = "Largest resident memory consumers\n" + "\n".join(consumers)
     emit(f"MEM {gib(used)} / {gib(total, compact=True)}", tooltip)
+
+
+def resident_processes():
+    page_kib = os.sysconf("SC_PAGE_SIZE") // 1024
+    for process in Path("/proc").iterdir():
+        if not process.name.isdecimal():
+            continue
+        try:
+            rss = int((process / "statm").read_text().split()[1])
+            if rss:
+                yield rss * page_kib, (process / "comm").read_text(errors="replace").strip()
+        except (OSError, ValueError, IndexError):
+            continue
 
 
 def battery():
@@ -102,7 +105,7 @@ def integration(name, *keys):
     return ()
 
 
-def calendar_button(action):
+def calendar_button(action, running=None):
     button = action.removeprefix("open-")
     marker = CONFIG_DIR / ".calendar-button"
     if action.startswith("open-"):
@@ -115,10 +118,12 @@ def calendar_button(action):
         selected = marker.read_text()
     except FileNotFoundError:
         selected = "calendar"
-    active = selected == button and subprocess.run(
-        ["pgrep", "-u", str(os.getuid()), "-x", "mikocal"],
-        stdout=subprocess.DEVNULL,
-    ).returncode == 0
+    if running is None:
+        running = subprocess.run(
+            ["pgrep", "-u", str(os.getuid()), "-x", "mikocal"],
+            stdout=subprocess.DEVNULL,
+        ).returncode == 0
+    active = running and selected == button
     icon = "󰅐" if button == "calendar" else "󰃭"
     emit(icon, button.title(), "active" if active else "inactive")
 
@@ -148,6 +153,22 @@ def power_menu(open_menu=False):
         os.execvp(args[0], args)
 
 
+def watch_button(action):
+    from watch import watch_files
+    if action == "night-mode":
+        watch_files([CONFIG_DIR.parent / "style.css"], night_mode)
+    else:
+        running = False
+
+        def set_running(value):
+            nonlocal running
+            running = value
+
+        watch_files([CONFIG_DIR / ".calendar-button"],
+                    lambda: calendar_button(action, running),
+                    app=("local.mikocal.app", set_running))
+
+
 if __name__ == "__main__":
     actions = {
         "memory": memory, "battery": battery,
@@ -156,7 +177,13 @@ if __name__ == "__main__":
     }
     try:
         action = sys.argv[1]
-        if action in ("calendar", "agenda", "open-calendar", "open-agenda"):
+        if sys.argv[1:] == ["memory", "watch"]:
+            while True:
+                memory()
+                time.sleep(5)
+        elif sys.argv[2:] == ["watch"]:
+            watch_button(action)
+        elif action in ("calendar", "agenda", "open-calendar", "open-agenda"):
             calendar_button(action)
         else:
             actions[action]()

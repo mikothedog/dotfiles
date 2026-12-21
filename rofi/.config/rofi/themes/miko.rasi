@@ -2,7 +2,7 @@
 * {
     font: "JetBrains Mono 20px";
     bar-bg: #1A1A1A;
-    outline: #2E2E2E;
+    module-bg: #222222;
     accent: #C86432;
     parchment: #F4F2EC;
     sand: #A8A49B;
@@ -58,8 +58,6 @@ listview {
 
 element {
     children: [ element-icon, element-text ];
-    border: 1px;
-    border-color: transparent;
 }
 
 element normal urgent, element alternate urgent, element selected urgent {
@@ -67,7 +65,7 @@ element normal urgent, element alternate urgent, element selected urgent {
 }
 
 element selected {
-    border-color: @outline;
+    background-color: @module-bg;
 }
 
 element-icon {

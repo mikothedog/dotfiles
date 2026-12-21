@@ -143,8 +143,12 @@ def main():
         format_uptime(),
     ))
     print(json.dumps({"text": format_clock(now), "tooltip": tooltip,
-                      "class": "compact" if COMPACT.exists() else "full"}))
+                      "class": "compact" if COMPACT.exists() else "full"}), flush=True)
 
 
 if __name__ == "__main__":
-    main()
+    if sys.argv[1:] == ["watch"]:
+        from watch import watch_files
+        watch_files([COMPACT, COMPACT.parent.parent / "style.css"], main, minute=True)
+    else:
+        main()

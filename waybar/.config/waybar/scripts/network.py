@@ -6,7 +6,9 @@ import unicodedata
 import os
 from pathlib import Path
 import re
+import select
 import shutil
+import socket
 import subprocess
 import sys
 import time
@@ -156,8 +158,7 @@ def short_label(value, limit):
     return escape(value)
 
 
-def snapshot(throughput):
-    route = default_route()
+def snapshot(throughput, route, wifi):
     manager = ("Right-click toggles Wi-Fi through NetworkManager."
                if shutil.which("nmcli") else "Wi-Fi toggle requires NetworkManager.")
     if route is None:
@@ -171,8 +172,8 @@ def snapshot(throughput):
     fields = [f"Interface: {iface}", f"IP: {route.get('prefsrc', route.get('src'))}"]
     if route.get("gateway"):
         fields.append(f"Gateway: {route['gateway']}")
-    if any((NET / iface / entry).exists() for entry in ("phy80211", "wireless")):
-        ssid, bssid, strength = wireless_link(iface)
+    if wifi is not None:
+        ssid, bssid, strength = wifi
         label = label_text(ssid) if ssid else "WI-FI"
         shown_ssid = short_label(label, 11)
         signal = f"{strength}%" if strength is not None else "—"
@@ -191,12 +192,50 @@ def snapshot(throughput):
     return {"text": text, "tooltip": escape("\n".join(fields)), "class": state}
 
 
+def route_events():
+    # RTMGRP_LINK, IPv4/IPv6 addresses and routes.
+    groups = 1 | 0x10 | 0x40 | 0x100 | 0x400
+    events = socket.socket(socket.AF_NETLINK, socket.SOCK_RAW, socket.NETLINK_ROUTE)
+    events.bind((0, groups))
+    events.setblocking(False)
+    return events
+
+
 def watch():
     throughput = Throughput()
+    previous = route = wifi = None
+    refresh = signal_refresh = 0
+    try:
+        events = route_events()
+    except OSError:
+        events = None
     while True:
-        start = time.monotonic()
-        print(json.dumps(snapshot(throughput)), flush=True)
-        time.sleep(max(0, 4 - (time.monotonic() - start)))
+        now = time.monotonic()
+        if now >= refresh:
+            route = default_route()
+            refresh = now + (60 if events else 4)
+            signal_refresh = 0
+        if now >= signal_refresh:
+            wifi = None
+            if route and any((NET / route["dev"] / entry).exists()
+                             for entry in ("phy80211", "wireless")):
+                wifi = wireless_link(route["dev"])
+            signal_refresh = now + 4
+        card = snapshot(throughput, route, wifi)
+        if card != previous:
+            print(json.dumps(card), flush=True)
+            previous = card
+        wait = max(0, min(refresh, signal_refresh, now + 1) - time.monotonic())
+        if select.select([events] if events else [], [], [], wait)[0]:
+            try:
+                for _ in range(128):
+                    events.recv(65536)
+            except BlockingIOError:
+                pass
+            except OSError:
+                events.close()
+                events = None
+            refresh = 0
 
 
 def open_settings():

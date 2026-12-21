@@ -53,7 +53,8 @@ static void render(WindowCard *card, const gchar *line)
         }
     }
     gtk_widget_set_tooltip_text(card->root, NULL);
-    gtk_widget_hide(card->root);
+    gtk_label_set_text(GTK_LABEL(card->title), "No active window");
+    gtk_widget_hide(card->details);
 }
 
 static gboolean read_watcher(GIOChannel *pipe, GIOCondition condition, gpointer userdata)
@@ -110,8 +111,13 @@ void *wbcffi_init(const wbcffi_init_info *info, const wbcffi_config_entry *confi
     GtkWidget *box = gtk_box_new(GTK_ORIENTATION_VERTICAL, 0);
     gtk_widget_set_name(box, "active-window");
     gtk_widget_set_valign(box, GTK_ALIGN_FILL);
-    card->title = gtk_label_new("");
+    card->title = gtk_label_new("No active window");
     card->details = gtk_label_new("");
+    gtk_label_set_ellipsize(GTK_LABEL(card->title), PANGO_ELLIPSIZE_END);
+    gtk_label_set_width_chars(GTK_LABEL(card->title), 32);
+    gtk_label_set_max_width_chars(GTK_LABEL(card->title), 32);
+    gtk_label_set_ellipsize(GTK_LABEL(card->details), PANGO_ELLIPSIZE_END);
+    gtk_label_set_max_width_chars(GTK_LABEL(card->details), 32);
     gtk_style_context_add_class(gtk_widget_get_style_context(card->details), "details");
     gtk_label_set_xalign(GTK_LABEL(card->title), 0.0);
     gtk_label_set_xalign(GTK_LABEL(card->details), 0.0);
@@ -121,9 +127,8 @@ void *wbcffi_init(const wbcffi_init_info *info, const wbcffi_config_entry *confi
     gtk_box_pack_start(GTK_BOX(labels), card->details, FALSE, FALSE, 0);
     gtk_container_add(GTK_CONTAINER(card->root), box);
     gtk_widget_show_all(box);
-    gtk_widget_set_no_show_all(card->root, TRUE);
     gtk_widget_set_no_show_all(card->details, TRUE);
-    gtk_widget_hide(card->root);
+    gtk_widget_hide(card->details);
     gtk_widget_add_events(card->root, GDK_BUTTON_PRESS_MASK);
     card->click_handler = g_signal_connect(card->root, "button-press-event", G_CALLBACK(click_window), card);
 
