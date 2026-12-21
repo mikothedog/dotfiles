@@ -1,0 +1,143 @@
+{
+  "layer": "top",
+  "position": "top",
+  "height": 36,
+  "margin": "6",
+  "fixed-center": true,
+  "spacing": 4,
+  "modules-left": [
+    "hyprland/workspaces",
+    "cffi/active-window"
+  ],
+  "modules-center": [
+    "custom/center-clock"
+  ],
+  "modules-right": [
+    "tray",
+    "cpu",
+    "custom/memory",
+    "wireplumber",
+    "custom/network",
+    "custom/clock-icon",
+    "custom/schedule",
+    "custom/night-mode",
+    "custom/power"
+  ],
+  "hyprland/workspaces": {
+    "format": "{name}",
+    "all-outputs": true,
+    "sort-by": "number",
+    "window-rewrite": {
+      "class<.*>": "window"
+    },
+    "window-rewrite-default": "window",
+    "window-rewrite-group-threshold": 1,
+    "window-rewrite-group-format": "{count}",
+    "tooltips": {
+      "default": "Workspace {id} ({windows} windows active)",
+      "empty": "Workspace {id} (0 windows active)"
+    },
+    "enable-bar-scroll": false,
+    "on-scroll-up": "exec python3 \"$HOME/.config/waybar/scripts/active-window.py\" workspace previous",
+    "on-scroll-down": "exec python3 \"$HOME/.config/waybar/scripts/active-window.py\" workspace next"
+  },
+  "custom/center-clock": {
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/center-clock.py\"",
+    "return-type": "json",
+    "interval": 1,
+    "exec-on-event": false,
+    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/center-clock.py\" toggle",
+    "on-click-right": "date '+%Y-%m-%d %H:%M:%S %z' | wl-copy --type 'text/plain;charset=utf-8'",
+    "align": 0.5
+  },
+  "custom/network": {
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/network.py\" watch",
+    "return-type": "json",
+    "restart-interval": 4,
+    "align": 0,
+    "justify": "left",
+    "exec-on-event": false,
+    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/network.py\" settings",
+    "on-click-right": "exec python3 \"$HOME/.config/waybar/scripts/network.py\" toggle-wifi"
+  },
+  "cpu": {
+    "interval": 4,
+    "format": "CPU {usage}% {icon}",
+    "format-icons": [
+      "[.......]",
+      "[|......]",
+      "[||.....]",
+      "[|||....]",
+      "[||||...]",
+      "[|||||..]",
+      "[||||||.]",
+      "[|||||||]"
+    ],
+    "on-click": "exec ghostty -e btop"
+  },
+  "custom/memory": {
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" memory",
+    "return-type": "json",
+    "interval": 5,
+    "exec-on-event": false,
+    "on-click": "exec ghostty -e btop"
+  },
+  "wireplumber": {
+    "format": "VOL {volume}% {icon}",
+    "format-muted": "VOL MUTED [\u00b7\u00b7\u00b7\u00b7\u00b7]",
+    "format-icons": [
+      "[\u00b7\u00b7\u00b7\u00b7\u00b7]",
+      "[\u2022\u00b7\u00b7\u00b7\u00b7]",
+      "[\u2022\u2022\u00b7\u00b7\u00b7]",
+      "[\u2022\u2022\u2022\u00b7\u00b7]",
+      "[\u2022\u2022\u2022\u2022\u00b7]",
+      "[\u2022\u2022\u2022\u2022\u2022]"
+    ],
+    "tooltip-format": "{node_name}",
+    "on-click": "exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "on-scroll-up": "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+",
+    "on-scroll-down": "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-",
+    "on-click-right": "exec pavucontrol"
+  },
+  "custom/battery": {
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" battery",
+    "return-type": "json",
+    "interval": 15,
+    "hide-empty-text": true
+  },
+  "tray": {
+    "icon-size": 16,
+    "spacing": 4
+  },
+  "custom/clock-icon": {
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" calendar",
+    "interval": 1,
+    "return-type": "json",
+    "exec-on-event": false,
+    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" open-calendar"
+  },
+  "custom/schedule": {
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" agenda",
+    "interval": 1,
+    "return-type": "json",
+    "exec-on-event": false,
+    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" open-agenda"
+  },
+  "custom/night-mode": {
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" night-mode",
+    "return-type": "json",
+    "interval": 1,
+    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" toggle-night-mode"
+  },
+  "custom/power": {
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" power-menu",
+    "return-type": "json",
+    "interval": 10,
+    "exec-on-event": false,
+    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" open-power-menu"
+  },
+  "reload_style_on_change": true,
+  "include": [
+    "~/.config/waybar/scripts/active-window.json"
+  ]
+}

@@ -1,58 +1,138 @@
-@keyframes blink-warning {
-    70% {
-        color: @fg;
-    }
-
-    to {
-        color: @fg;
-        background-color: @warning;
-    }
-}
-
-@keyframes blink-critical {
-    70% {
-        color: @fg;
-    }
-
-    to {
-        color: @fg;
-        background-color: @critical;
-    }
-}
-
-*:not(menu):not(menuitem) {
-    border: none;
-    border-radius: 0;
+* {
+    font-family: "JetBrains Mono", "JetBrainsMono Nerd Font", monospace;
+    font-size: 11px;
     min-height: 0;
-    margin: 0;
-    padding: 0;
+    transition: all 0.15s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
-#waybar {
-    background: @bg;
-    color: @fg;
-    font-family: "JetBrainsMono Nerd Font", "Noto Sans";
-    font-size: 14px;
+window#waybar {
+    background: transparent;
+    color: @parchment;
+    border: none;
+    box-shadow: none;
+}
+
+window#waybar > box {
+    background: @bar_bg;
+    padding: 1px;
+    border-radius: 4px;
+}
+
+.modules-left {
+    margin-left: 4px;
+}
+
+.modules-right {
+    margin-right: 4px;
+}
+
+#workspaces button,
+#active-window,
+#custom-center-clock,
+#custom-network,
+#cpu,
+#custom-memory,
+#wireplumber,
+#custom-battery,
+#custom-clock-icon,
+#custom-schedule,
+#custom-night-mode,
+#custom-power {
+    background-color: @card_bg;
+    color: @parchment;
+    border: 1px solid @border_color;
+    border-radius: 4px;
+    margin: 3px 0;
+    padding: 0 6px;
+}
+
+/* Five 32px buttons and four 4px gaps. */
+#workspaces {
+    min-width: 176px;
+    margin-right: 8px;
+}
+
+#workspaces button {
+    min-width: 16px;
+    margin-right: 4px;
+    padding: 0 7px;
+    background-image: none;
+    text-shadow: none;
+    color: @muted;
+    box-shadow: none;
+}
+
+#workspaces button:last-child {
+    margin-right: 0;
+}
+
+#custom-clock-icon.active,
+#custom-schedule.active,
+#workspaces button.active {
+    color: @parchment;
+    border-color: @accent;
+}
+
+#workspaces button.urgent {
+    color: @accent;
+}
+
+#workspaces button:hover,
+#workspaces button.workspace-hover {
+    border-color: @accent;
+}
+
+#active-window .details {
+    font-size: 8px;
+    color: @sand;
+}
+
+#custom-center-clock {
+    padding: 0 9px;
+}
+
+#custom-network {
+    min-width: 120px;
+    margin-right: 2px;
+    font-size: 10px;
+}
+
+#custom-network.disconnected {
+    color: @accent;
+}
+
+#wireplumber.muted,
+#custom-power.unavailable {
+    color: @sand;
 }
 
 tooltip {
-    background: @surface;
-    border: 2px solid @surface;
-    border-radius: 5px;
+    background-color: @card_bg;
+    border: 1px solid @border_color;
+    border-radius: 4px;
 }
 
-#battery,
-#clock,
-#custom-bluetooth,
-#cpu,
-#custom-keyboard-layout,
-#memory,
-#mode,
-#network,
-#pulseaudio,
-#temperature,
-#custom-spacer,
+tooltip label {
+    color: @parchment;
+}
+
+
+tooltip, tooltip * {
+    text-shadow: none;
+    box-shadow: none;
+    transition: none;
+    opacity: 1;
+}
+
 #tray {
-    padding-left: 12px;
-    padding-right: 12px;
+    background-color: @tray_bg;
+    border-radius: 4px;
+    margin: 3px 0;
+    padding: 0 5px;
+}
+
+#tray image {
+    -gtk-icon-shadow: none;
+    -gtk-icon-effect: none;
+    opacity: 1;
 }

@@ -1,0 +1,20 @@
+/* Reference backdrop for the owner preview. */
+@define-color desktop_backdrop #EAE7E1;
+@define-color bar_bg #F4F2EC;
+@define-color tray_bg #343432;
+@define-color card_bg #FFFFFF;
+@define-color border_color #D5D0C7;
+@define-color accent #A94516;
+@define-color parchment #23211E;
+@define-color sand #59544D;
+@define-color muted #716A60;
+
+tooltip.background {
+    background-image: none;
+    background-color: #FFFFFF;
+}
+
+tooltip label {
+    color: #151412;
+    font-weight: 500;
+}
