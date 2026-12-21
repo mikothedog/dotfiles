@@ -2,4 +2,8 @@ configuration {
     show-icons: true;
 }
 
+//@theme "/home/miko/.config/rofi/themes/miko.rasi"
+
+//@theme "/home/miko/.config/rofi/themes/miko-light.rasi"
+
 @theme "/home/miko/.config/rofi/themes/miko.rasi"
