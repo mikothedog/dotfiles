@@ -1,11 +1,12 @@
 """Provide memory, battery and system-control modules for Waybar."""
 
 from html import escape
+from contextlib import closing
 import heapq
 import json
 import os
 from pathlib import Path
-import subprocess
+import sqlite3
 import sys
 import time
 from tempfile import NamedTemporaryFile
@@ -14,7 +15,9 @@ from tempfile import NamedTemporaryFile
 CONFIG_DIR = Path(__file__).resolve().parent
 POWER_SUPPLIES = Path("/sys/class/power_supply")
 CALENDAR_ICON = "󰸗"  # calendar-month
-AGENDA_ICON = "󰉹"  # format-list-bulleted
+TASK_ICON = "󰉹"  # format-list-bulleted
+TASK_DB = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share") / "mikotask/tasks.db"
+TASK_BUS = "local.mikotask.app"
 MOON_ICON = "󰖔"  # weather-night
 SUN_ICON = "󰖙"  # weather-sunny
 
@@ -79,27 +82,47 @@ def battery():
     emit("")
 
 
-def calendar_button(action, running=None):
-    button = action.removeprefix("open-")
-    marker = CONFIG_DIR / ".calendar-button"
-    if action.startswith("open-"):
-        marker.write_text(button)
-        app = Path.home() / "dev/projects/rust/mikocal/target/release/mikocal"
-        os.execl(app, str(app))
+def launch(name):
+    app = Path.home() / "dev/projects/rust" / name / "target/release" / name
+    os.execl(app, str(app))
 
-    # Both buttons present the same single-instance GTK application.
+
+def toggle_mikotask():
+    from gi.repository import Gio, GLib
+
+    bus = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     try:
-        selected = marker.read_text()
-    except FileNotFoundError:
-        selected = "calendar"
-    if running is None:
-        running = subprocess.run(
-            ["pgrep", "-u", str(os.getuid()), "-x", "mikocal"],
-            stdout=subprocess.DEVNULL,
-        ).returncode == 0
-    active = running and selected == button
-    icon = CALENDAR_ICON if button == "calendar" else AGENDA_ICON
-    emit(icon, button.title(), "active" if active else "inactive")
+        # Use the single GTK window's own close action, just like Ctrl+W.
+        bus.call_sync(TASK_BUS, "/local/mikotask/app/window/1", "org.gtk.Actions",
+                      "Activate", GLib.Variant("(sava{sv})", ("close", [], {})),
+                      None, Gio.DBusCallFlags.NO_AUTO_START, 2000, None)
+    except GLib.Error as error:
+        if not any(error.matches(Gio.dbus_error_quark(), code) for code in
+                   (Gio.DBusError.NAME_HAS_NO_OWNER, Gio.DBusError.SERVICE_UNKNOWN)):
+            raise
+        launch("mikotask")
+
+
+def task_tooltip():
+    try:
+        with closing(sqlite3.connect(TASK_DB.as_uri() + "?mode=ro", uri=True, timeout=0.2)) as db:
+            rows = db.execute("""
+                SELECT t.title, t.due_date FROM tasks t
+                JOIN tasklists l ON l.id = t.list_id
+                WHERE t.status = 'needsAction' AND NOT t.hidden AND NOT t.deleted AND NOT l.deleted
+                ORDER BY t.due_date IS NULL, t.due_date, t.id DESC LIMIT 6
+            """).fetchall()
+    except sqlite3.Error:
+        return "Tasks unavailable"
+    lines = ["<b>Open tasks</b>"]
+    for title, due in rows[:5]:
+        label = " ".join(title.split()) or "Untitled"
+        if len(label) > 60:
+            label = label[:59] + "…"
+        lines.append("• " + escape(label) + (" · " + escape(due[:10]) if due else ""))
+    if len(rows) > 5:
+        lines.append("…")
+    return "\n".join(lines) if rows else "No open tasks"
 
 
 def night_mode(toggle=False):
@@ -125,13 +148,20 @@ def watch_button(action):
             nonlocal running
             running = value
 
-        watch_files([CONFIG_DIR / ".calendar-button"],
-                    lambda: calendar_button(action, running),
-                    app=("local.mikocal.app", set_running))
+        tasks = action == "mikotask"
+        paths = [TASK_DB, Path(str(TASK_DB) + "-wal")] if tasks else []
+
+        def refresh():
+            emit(TASK_ICON if tasks else CALENDAR_ICON,
+                 task_tooltip() if tasks else "Calendar",
+                 "active" if running else "inactive")
+
+        watch_files(paths, refresh, app=(TASK_BUS if tasks else "local.mikocal.app", set_running))
 
 
 if __name__ == "__main__":
     actions = {
+        "open-calendar": lambda: launch("mikocal"), "toggle-mikotask": toggle_mikotask,
         "memory": memory, "battery": battery,
         "night-mode": night_mode, "toggle-night-mode": lambda: night_mode(toggle=True),
     }
@@ -143,8 +173,6 @@ if __name__ == "__main__":
                 time.sleep(5)
         elif sys.argv[2:] == ["watch"]:
             watch_button(action)
-        elif action in ("calendar", "agenda", "open-calendar", "open-agenda"):
-            calendar_button(action)
         else:
             actions[action]()
     except BrokenPipeError:

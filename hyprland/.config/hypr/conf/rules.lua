@@ -1,9 +1,9 @@
 -- Window Rules
 -- See https://wiki.hypr.land/Configuring/Basics/Window-Rules/
 hl.window_rule({
-	name = "mikocal-and-mikocodex-drawer",
+	name = "miko-drawers",
 	match = {
-		class = "^(local[.]mikocal[.]app|mikocodex)$",
+		class = "^(local[.]mikocal[.]app|mikocodex|mikotask|local[.]mikotask[.]app)$",
 	},
 	float = true,
 	size = { "monitor_w*0.42", "monitor_h*0.6" },

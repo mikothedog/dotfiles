@@ -35,7 +35,7 @@ window#waybar > box {
 #wireplumber,
 #custom-battery,
 #custom-clock-icon,
-#custom-schedule,
+#custom-mikotask,
 #custom-night-mode,
 #custom-mikocodex {
     background-color: @card_bg;
@@ -66,7 +66,7 @@ window#waybar > box {
 
 #custom-clock-icon.active,
 #custom-mikocodex.active,
-#custom-schedule.active,
+#custom-mikotask.active,
 #workspaces button.active {
     color: @accent;
 }
