@@ -25,12 +25,11 @@ hl.window_rule({
 	opacity = "0.96 0.96", -- active inactive
 })
 
--- No border/rounding for single-window workspaces
+-- Keep normal rounding for a single tiled window
 hl.window_rule({
 	name = "no-gaps-wtv1",
 	match = { float = false, workspace = "w[tv1]" },
 	border_size = 0,
-	rounding = 0,
 })
 hl.window_rule({
 	name = "no-gaps-f1",
