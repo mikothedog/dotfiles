@@ -37,7 +37,7 @@ window#waybar > box {
 #custom-clock-icon,
 #custom-schedule,
 #custom-night-mode,
-#custom-power {
+#custom-mikocodex {
     background-color: @card_bg;
     color: @parchment;
     border: none;
@@ -48,7 +48,6 @@ window#waybar > box {
 
 #workspaces {
     min-width: 176px;
-    margin-left: 8px;
 }
 
 #workspaces button {
@@ -66,6 +65,7 @@ window#waybar > box {
 }
 
 #custom-clock-icon.active,
+#custom-mikocodex.active,
 #custom-schedule.active,
 #workspaces button.active {
     color: @accent;
@@ -105,7 +105,8 @@ window#waybar > box {
 }
 
 #wireplumber.muted,
-#custom-power.unavailable {
+#custom-mikocodex.stale,
+#custom-mikocodex.unavailable {
     color: @sand;
 }
 

@@ -1,4 +1,4 @@
-"""Provide Waybar's center clock and its calendar tooltip."""
+"""Provide Waybar's clock and its calendar tooltip."""
 
 import calendar
 from contextlib import closing
@@ -24,10 +24,7 @@ DATABASE = Path.home() / ".local/share/mikocal/calendar.db"
 
 def format_clock(now):
     if COMPACT.exists():
-        light = "light.css" in (Path(__file__).resolve().parents[1] / "style.css").read_text()
-        accent = "#A94516" if light else ACCENT
-        colon = f'<span foreground="{accent}">:</span>'
-        return f'<span size="129%">{now:%H}{colon}{now:%M}</span>'
+        return f"<b>{now:%H:%M}</b>"
     day = f"{WEEKDAYS[now.weekday()]} {now.day:02d} {MONTHS[now.month - 1]}"
     separator = f' <span foreground="{ACCENT}">·</span> '
     return separator.join((f"<b>{now:%H:%M}</b>", day, f"WEEK {now.isocalendar().week:02d}"))

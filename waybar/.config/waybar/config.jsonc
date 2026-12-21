@@ -6,14 +6,14 @@
   "fixed-center": true,
   "spacing": 4,
   "modules-left": [
-    "cffi/active-window",
     "hyprland/workspaces"
   ],
   "modules-center": [
-    "custom/center-clock"
+    "cffi/active-window"
   ],
   "modules-right": [
     "tray",
+    "custom/mikocodex",
     "cpu",
     "custom/memory",
     "wireplumber",
@@ -21,7 +21,7 @@
     "custom/clock-icon",
     "custom/schedule",
     "custom/night-mode",
-    "custom/power"
+    "custom/center-clock"
   ],
   "hyprland/workspaces": {
     "format": "{name}",
@@ -130,12 +130,12 @@
     "restart-interval": 2,
     "exec-on-event": false
   },
-  "custom/power": {
-    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" power-menu",
+  "custom/mikocodex": {
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/mikocodex.py\"",
     "return-type": "json",
-    "interval": "once",
+    "restart-interval": 10,
     "exec-on-event": false,
-    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" open-power-menu"
+    "on-click": "exec \"$HOME/.config/waybar/scripts/mikocodex-toggle.sh\""
   },
   "reload_style_on_change": true,
   "include": [
