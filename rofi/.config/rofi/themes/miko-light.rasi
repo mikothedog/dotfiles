@@ -1,0 +1,104 @@
+/* Light palette based on the Miko desktop colors. */
+* {
+    font: "JetBrains Mono 20px";
+    bg-main: #F4F2EC;
+    bg-surface: #EAE6DC;
+    bg-hover: #E1DBD0;
+    border-col: #CFC9BC;
+
+    fg-main: #161616;
+    fg-muted: #5C5852;
+    fg-dim: #8A847A;
+
+    accent: #C86432;
+    accent-fg: #F4F2EC;
+    urgent: #B83A2D;
+
+    background-color: transparent;
+    text-color: @fg-main;
+    margin: 0px;
+    padding: 0px;
+    spacing: 0px;
+}
+
+window {
+    location: center;
+    width: 480px;
+    background-color: @bg-main;
+    border: 1px solid;
+    border-color: @border-col;
+    border-radius: 4px;
+    padding: 5px;
+}
+
+mainbox {
+    spacing: 8px;
+}
+
+inputbar, element, message {
+    border-radius: 4px;
+    padding: 7px 10px;
+    spacing: 8px;
+}
+
+inputbar {
+    children: [ prompt, entry ];
+    background-color: @bg-surface;
+    border: 1px solid;
+    border-color: @border-col;
+    text-color: @fg-main;
+}
+
+prompt, entry, element-text, element-icon {
+    vertical-align: 0.5;
+}
+
+prompt {
+    text-color: @fg-muted;
+}
+
+entry {
+    cursor-color: @accent;
+    placeholder-color: @fg-dim;
+}
+
+listview {
+    lines: 8;
+    columns: 1;
+    fixed-height: false;
+    spacing: 4px;
+}
+
+element {
+    children: [ element-icon, element-text ];
+}
+
+element normal.normal, element alternate.normal {
+    background-color: transparent;
+    text-color: @fg-main;
+}
+
+element normal.active, element alternate.active {
+    background-color: @bg-surface;
+    text-color: @accent;
+}
+
+element selected.normal, element selected.active {
+    background-color: @accent;
+    text-color: @accent-fg;
+}
+
+element normal.urgent, element selected.urgent {
+    background-color: @urgent;
+    text-color: @accent-fg;
+}
+
+element-icon {
+    size: 24px;
+    text-color: inherit;
+}
+
+element-text {
+    font: "JetBrains Mono 18px";
+    text-color: inherit;
+}
