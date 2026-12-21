@@ -19,7 +19,7 @@
     "wireplumber",
     "custom/network",
     "custom/clock-icon",
-    "custom/schedule",
+    "custom/mikotask",
     "custom/night-mode",
     "custom/center-clock"
   ],
@@ -116,11 +116,11 @@
     "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" open-calendar",
     "restart-interval": 2
   },
-  "custom/schedule": {
-    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" agenda watch",
+  "custom/mikotask": {
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" mikotask watch",
     "return-type": "json",
     "exec-on-event": false,
-    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" open-agenda",
+    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" toggle-mikotask",
     "restart-interval": 2
   },
   "custom/night-mode": {
