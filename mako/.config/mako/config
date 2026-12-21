@@ -2,35 +2,40 @@
 #   man 5 mako
 # To view all configuration options.
 
-font=JetBrains Mono 12
+font=JetBrains Mono 14.19px
 format=%s\n%b
 text-alignment=center
 sort=-time
 output=DP-2
 layer=overlay
 anchor=top-center
-background-color=#363636
-border-size=2
-border-color=#363636
-border-radius=5
+background-color=#1A1A1A
+text-color=#F4F2EC
+progress-color=over #C8643266
+margin=4
+padding=6,9
+border-size=1
+border-color=#2E2E2E
+border-radius=4
 icons=1
-max-icon-size=64
+max-icon-size=32
+icon-border-radius=4
 default-timeout=2000
 ignore-timeout=1
 max-visible=5
 
 [urgency=normal]
-border-color=#363636
+border-color=#2E2E2E
 
 [urgency=high]
-border-color=#363636
+border-color=#C86432
 default-timeout=0
 
 [app-name=lightcord]
-border-color=#ffffff
+border-color=#C86432
 
 [summary~="log-.*"]
-border-color=#363636
+border-color=#2E2E2E
 
 [app-name=lightcord summary~="(.*(^| )orz|ORZ|sto|STO|otl|OTL( |$).*)"]
 invisible=1
