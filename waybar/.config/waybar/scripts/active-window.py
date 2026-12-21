@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import select
 import socket
 import subprocess
 import sys
@@ -98,22 +99,78 @@ def describe(window, metadata):
             "details": " · ".join(details), "tooltip": "\n".join(tooltip)}
 
 
+def ipc_socket(name):
+    path = os.path.join(os.environ["XDG_RUNTIME_DIR"], "hypr",
+                        os.environ["HYPRLAND_INSTANCE_SIGNATURE"], name)
+    conn = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    try:
+        conn.settimeout(1)
+        conn.connect(path)
+        return conn
+    except OSError:
+        conn.close()
+        raise
+
+
+def current_window():
+    with ipc_socket(".socket.sock") as conn:
+        conn.sendall(b"j/activewindow")
+        with conn.makefile("rb") as reply:
+            window = json.load(reply)
+    return window if isinstance(window, dict) else {}
+
+
+EVENTS = {b"workspacev2", b"focusedmon", b"focusedmonv2", b"activespecial",
+          b"activewindow", b"activewindowv2", b"windowtitlev2", b"closewindow"}
+
+
+def updates(events, interval):
+    # Subscribe before the first snapshot. Collapse queued events, retaining
+    # incomplete lines so a split socket read never loses a focus change.
+    pending = b""
+    while True:
+        yield
+        deadline = time.monotonic() + interval
+        refresh = False
+        while True:
+            wait = 0 if refresh else max(0, deadline - time.monotonic())
+            if not select.select([events], [], [], wait)[0]:
+                break
+            chunk = events.recv(65536)
+            if not chunk:
+                raise ConnectionError("Hyprland disconnected")
+            *lines, pending = (pending + chunk).split(b"\n")
+            refresh |= any(line.partition(b">>")[0] in EVENTS for line in lines)
+            if time.monotonic() >= deadline:
+                break
+
+
 def watch():
     previous = None
+    metadata_enabled = bool(os.environ.get("WAYBAR_EDITOR_METADATA_SOCKET"))
     while True:
         try:
-            window = active_window()
-            metadata = editor_metadata(*target) if (target := identity(window)) else {}
-            # Discard any metadata produced while the compositor changed focus.
-            if metadata and identity(active_window()) != target:
-                window, metadata = active_window(), {}
-            card = describe(window, metadata)
+            with ipc_socket(".socket2.sock") as events:
+                for _ in updates(events, 0.4 if metadata_enabled else 30):
+                    window = current_window()
+                    target = identity(window)
+                    card = describe(window, {})
+                    if not previous or target != identity(previous) or card.get("line") != previous.get("line"):
+                        if card != previous:
+                            print(json.dumps(card), flush=True)
+                            previous = card
+                    if target and metadata_enabled:
+                        metadata = editor_metadata(*target)
+                        if select.select([events], [], [], 0)[0]:
+                            continue
+                        card = describe(window, metadata)
+                    if card != previous:
+                        print(json.dumps(card), flush=True)
+                        previous = card
+        except BrokenPipeError:
+            return
         except IPC_ERRORS:
-            card = {}
-        if card != previous:
-            print(json.dumps(card), flush=True)
-            previous = card
-        time.sleep(0.4)
+            time.sleep(0.25)
 
 
 def action_code(action, address, pid):
@@ -163,18 +220,10 @@ def window_action(action, address, pid):
             hyprctl("dispatch", "focuswindow", f"address:{address}")
 
 
-def cycle_workspace(direction):
-    target = {"previous": "e-1", "next": "e+1"}[direction]
-    if not eval_lua(f'hl.dispatch(hl.dsp.focus({{ workspace = "{target}" }}))'):
-        hyprctl("dispatch", "workspace", target)
-
-
 if __name__ == "__main__":
     try:
         if sys.argv[1:] == ["watch"]:
             watch()
-        elif sys.argv[1:2] == ["workspace"]:
-            cycle_workspace(sys.argv[2])
         else:
             action, address, pid = sys.argv[1:]
             window_action(action, address, int(pid))

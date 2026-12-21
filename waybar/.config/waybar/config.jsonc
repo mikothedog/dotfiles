@@ -6,8 +6,8 @@
   "fixed-center": true,
   "spacing": 4,
   "modules-left": [
-    "hyprland/workspaces",
-    "cffi/active-window"
+    "cffi/active-window",
+    "hyprland/workspaces"
   ],
   "modules-center": [
     "custom/center-clock"
@@ -38,17 +38,17 @@
       "empty": "Workspace {id} (0 windows active)"
     },
     "enable-bar-scroll": false,
-    "on-scroll-up": "exec python3 \"$HOME/.config/waybar/scripts/active-window.py\" workspace previous",
-    "on-scroll-down": "exec python3 \"$HOME/.config/waybar/scripts/active-window.py\" workspace next"
+    "on-scroll-up": "exec hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"e-1\" }))'",
+    "on-scroll-down": "exec hyprctl eval 'hl.dispatch(hl.dsp.focus({ workspace = \"e+1\" }))'"
   },
   "custom/center-clock": {
-    "exec": "exec python3 \"$HOME/.config/waybar/scripts/center-clock.py\"",
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/center-clock.py\" watch",
     "return-type": "json",
-    "interval": 1,
     "exec-on-event": false,
     "on-click": "exec python3 \"$HOME/.config/waybar/scripts/center-clock.py\" toggle",
     "on-click-right": "date '+%Y-%m-%d %H:%M:%S %z' | wl-copy --type 'text/plain;charset=utf-8'",
-    "align": 0.5
+    "align": 0.5,
+    "restart-interval": 2
   },
   "custom/network": {
     "exec": "exec python3 \"$HOME/.config/waybar/scripts/network.py\" watch",
@@ -76,11 +76,11 @@
     "on-click": "exec ghostty -e btop"
   },
   "custom/memory": {
-    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" memory",
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" memory watch",
     "return-type": "json",
-    "interval": 5,
     "exec-on-event": false,
-    "on-click": "exec ghostty -e btop"
+    "on-click": "exec ghostty -e btop",
+    "restart-interval": 2
   },
   "wireplumber": {
     "format": "VOL {volume}% {icon}",
@@ -110,29 +110,30 @@
     "spacing": 4
   },
   "custom/clock-icon": {
-    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" calendar",
-    "interval": 1,
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" calendar watch",
     "return-type": "json",
     "exec-on-event": false,
-    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" open-calendar"
+    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" open-calendar",
+    "restart-interval": 2
   },
   "custom/schedule": {
-    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" agenda",
-    "interval": 1,
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" agenda watch",
     "return-type": "json",
     "exec-on-event": false,
-    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" open-agenda"
+    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" open-agenda",
+    "restart-interval": 2
   },
   "custom/night-mode": {
-    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" night-mode",
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" night-mode watch",
     "return-type": "json",
-    "interval": 1,
-    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" toggle-night-mode"
+    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" toggle-night-mode",
+    "restart-interval": 2,
+    "exec-on-event": false
   },
   "custom/power": {
     "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" power-menu",
     "return-type": "json",
-    "interval": 10,
+    "interval": "once",
     "exec-on-event": false,
     "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" open-power-menu"
   },
