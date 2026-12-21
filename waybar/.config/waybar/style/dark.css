@@ -1,0 +1,11 @@
+/* Reference backdrop for the owner preview. */
+@define-color desktop_backdrop #161616;
+@define-color bar_bg #1A1A1A;
+@define-color tray_bg @card_bg;
+@define-color card_bg #222222;
+@define-color border_color #2E2E2E;
+@define-color accent #C86432;
+@define-color parchment #F4F2EC;
+@define-color sand #A8A49B;
+@define-color muted #5E5B52;
+
