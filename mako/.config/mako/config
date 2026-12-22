@@ -13,9 +13,9 @@ background-color=#1A1A1A
 text-color=#F4F2EC
 progress-color=over #C8643266
 margin=4
-padding=6,9
+padding=10,9
 border-size=1
-border-color=#2E2E2E
+border-color=#1A1A1A
 border-radius=4
 icons=1
 max-icon-size=32
@@ -25,17 +25,17 @@ ignore-timeout=1
 max-visible=5
 
 [urgency=normal]
-border-color=#2E2E2E
+border-color=#1A1A1A
 
 [urgency=high]
-border-color=#C86432
+border-color=#1A1A1A
 default-timeout=0
 
 [app-name=lightcord]
-border-color=#C86432
+border-color=#1A1A1A
 
 [summary~="log-.*"]
-border-color=#2E2E2E
+border-color=#1A1A1A
 
 [app-name=lightcord summary~="(.*(^| )orz|ORZ|sto|STO|otl|OTL( |$).*)"]
 invisible=1
