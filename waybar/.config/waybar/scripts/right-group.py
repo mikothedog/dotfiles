@@ -2,10 +2,12 @@
 
 from html import escape
 from contextlib import closing
+from fcntl import flock, LOCK_EX
 import heapq
 import json
 import os
 from pathlib import Path
+import re
 import sqlite3
 import sys
 import time
@@ -125,15 +127,51 @@ def task_tooltip():
     return "\n".join(lines) if rows else "No open tasks"
 
 
+def replace_config(path, contents):
+    mode = path.stat().st_mode
+    with NamedTemporaryFile("w", dir=path.parent, delete=False) as tmp:
+        staged = Path(tmp.name)
+        try:
+            tmp.write(contents)
+            os.fchmod(tmp.fileno(), mode)
+            tmp.close()
+            staged.replace(path)
+        finally:
+            staged.unlink(missing_ok=True)
+
+
+def set_rofi_theme(light):
+    config_home = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
+    config = (config_home / "rofi/config.rasi").resolve()
+    try:
+        contents = config.read_text()
+    except FileNotFoundError:
+        return
+
+    theme = "miko-light" if light else "miko"
+    updated, count = re.subn(r'(^[ \t]*@theme[ \t]+"(?:[^"\n]*/)?)miko(?:-light)?(\.rasi")',
+                             rf'\g<1>{theme}\2', contents, flags=re.MULTILINE)
+    if not count:
+        theme_file = config.parent / "themes" / f"{theme}.rasi"
+        updated = f'{contents.rstrip()}\n\n@theme "{theme_file}"\n'
+    if updated != contents:
+        replace_config(config, updated)
+
+
 def night_mode(toggle=False):
     style = CONFIG_DIR.parent / "style.css"
-    light = 'light.css' in style.read_text()
     if toggle:
-        theme = "dark" if light else "light"
-        with NamedTemporaryFile("w", dir=style.parent, delete=False) as tmp:
-            tmp.write(f'@import "style/{theme}.css";\n@import "style/base.css";\n')
-        os.replace(tmp.name, style)
+        lock = os.open(style.parent, os.O_RDONLY | os.O_DIRECTORY)
+        try:
+            flock(lock, LOCK_EX)
+            light = 'light.css' not in style.read_text()
+            theme = "light" if light else "dark"
+            set_rofi_theme(light)
+            replace_config(style, f'@import "style/{theme}.css";\n@import "style/base.css";\n')
+        finally:
+            os.close(lock)
     else:
+        light = 'light.css' in style.read_text()
         emit(MOON_ICON if light else SUN_ICON, "Switch to dark mode" if light else "Switch to light mode")
 
 
