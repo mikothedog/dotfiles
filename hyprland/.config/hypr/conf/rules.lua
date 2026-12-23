@@ -46,7 +46,6 @@ hl.window_rule({
 	float = true,
 	size = { "monitor_w*0.6", "monitor_h*0.6" },
 	center = true,
-	border_size = 5,
 	rounding = 10,
 	rounding_power = 1.75,
 })
@@ -64,7 +63,6 @@ hl.window_rule({
 	float = true,
 	size = { 1026, 612 },
 	center = true,
-	border_size = 5,
 	rounding = 10,
 	rounding_power = 1.75,
 })
@@ -85,7 +83,6 @@ hl.window_rule({
 		title = "fastfetch popup",
 	},
 	size = { "monitor_w*0.55", "monitor_h*0.53" },
-	border_size = 5,
 	rounding = 10,
 	rounding_power = 1.75,
 	float = true,
