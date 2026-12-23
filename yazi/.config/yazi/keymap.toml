@@ -1,6 +1,7 @@
 [[mgr.prepend_keymap]]
 on  = "M"
-run = "plugin mount"
+run = "plugin lsblk-mount"
+desc = "Open mount manager"
 
 [[manager.prepend_keymap]]
 on   = [ "m" ]
