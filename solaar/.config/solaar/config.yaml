@@ -11,7 +11,7 @@
     logivoice-nr-state, logivoice-ng-state, logivoice-comp-state, logivoice-deesser-state, logivoice-depopper-state, logivoice-limiter-state, logivoice-hpf-state,
     reprogrammable-keys, divert-keys]
   _battery: 4100
-  _config_cookie: [148, 127]
+  _config_cookie: [224, 70]
   _modelId: 40A9C09B0000
   _sensitive: {hires-scroll-mode: ignore, hires-smooth-invert: ignore, hires-smooth-resolution: ignore}
   _serial: 58E123C6

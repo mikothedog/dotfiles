@@ -34,7 +34,7 @@ hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }))
 
 -- Session
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("hyprlock"))
-hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("hyprctl dispatch exit"))
+hl.bind(mainMod .. " + CTRL + SHIFT + M", hl.dsp.exec_cmd("hyprctl dispatch exit"))
 
 -- Utilities
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(zenAI))
@@ -44,7 +44,17 @@ hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(bluetui))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(impala))
 hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd(fastfetch))
 hl.bind(mainMod .. " + SHIFT + R", hl.dsp.exec_cmd("pkill waybar; setsid -f waybar"))
-hl.bind(mainMod .. " + SHIFT + M", hl.dsp.exec_cmd("~/.config/solaar/scripts/mouse"))
+hl.bind(
+	mainMod .. " + SHIFT + M",
+	hl.dsp.exec_cmd([[
+		battery="$(~/.local/bin/mouse-battery --wake)" || battery=unavailable
+		case "$battery" in
+			offline) message="Device is offline" ;;
+			*) message="Battery: $battery" ;;
+		esac
+		notify-send -h string:x-canonical-private-synchronous:sys-notify "$message"
+	]])
+)
 hl.bind("CTRL + SHIFT + Escape", hl.dsp.exec_cmd(systemMonitor))
 
 -- Screenshot with grim + slurp, save and copy
