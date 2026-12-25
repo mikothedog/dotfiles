@@ -11,7 +11,8 @@ local browser = "zen-browser"
 local calendar = "~/.local/bin/waybar-calendar"
 local bluetui = terminal .. " -e /sbin/bluetui"
 local impala = terminal .. " -e /sbin/impala"
-local fastfetch = terminal .. " --title='fastfetch popup' -e /usr/bin/zsh -i -c 'printf \"\\e[?25l\"; fastfetch; read -k 1 -s'"
+local fastfetch = terminal
+	.. " --title='fastfetch popup' -e /usr/bin/zsh -i -c 'printf \"\\e[?25l\"; fastfetch; read -k 1 -s'"
 
 local mainMod = "SUPER"
 
@@ -40,6 +41,7 @@ hl.bind(mainMod .. " + CTRL + SHIFT + M", hl.dsp.exec_cmd("hyprctl dispatch exit
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(zenAI))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/random-wallpaper.sh"))
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("~/.config/waybar/scripts/mikocal-toggle.sh"))
+hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/waybar/scripts/mikotask-toggle.sh"))
 hl.bind(mainMod .. " + SHIFT + B", hl.dsp.exec_cmd(bluetui))
 hl.bind(mainMod .. " + SHIFT + W", hl.dsp.exec_cmd(impala))
 hl.bind(mainMod .. " + SHIFT + D", hl.dsp.exec_cmd(fastfetch))
