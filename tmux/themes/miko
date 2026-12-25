@@ -1,0 +1,26 @@
+# Miko theme
+set -g status on
+set -g status-style 'fg=#F4F2EC,bg=default'
+set -g status-left-length 200
+set -g status-right-length 200
+set -g status-left ''
+set -g status-right ''
+
+set -g message-style 'fg=#A8A49B,bg=default'
+set -g message-command-style 'fg=#1A1A1A,bg=#C86432'
+
+set -g pane-border-style 'fg=#5E5B52'
+set -g pane-active-border-style 'fg=#C86432'
+set -g display-panes-active-colour '#F4F2EC'
+set -g display-panes-colour '#C86432'
+
+set -g window-status-style 'fg=#FFFFFF,bg=default'
+set -g window-status-activity-style 'fg=#FFFFFF,bg=default'
+set -g window-status-current-style 'fg=#161616,bg=default'
+set -g window-status-format '#[fg=#222222,bg=default]◥#[fg=#FFFFFF,bg=#222222] #I∖ #W #[fg=#222222,bg=default]◣'
+
+set -g window-status-current-format '#[fg=#E07038,bg=default]◥#[fg=#161616,bg=#E07038] #I∖ #W #[fg=#E07038,bg=default]◣'
+set -g window-status-separator ' '
+
+set -g clock-mode-colour '#C86432'
+set -g mode-style 'fg=#C86432'
