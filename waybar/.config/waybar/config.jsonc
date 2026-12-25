@@ -113,14 +113,14 @@
     "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" calendar watch",
     "return-type": "json",
     "exec-on-event": false,
-    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" open-calendar",
+    "on-click": "exec \"$HOME/.config/waybar/scripts/mikocal-toggle.sh\"",
     "restart-interval": 2
   },
   "custom/mikotask": {
     "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" mikotask watch",
     "return-type": "json",
     "exec-on-event": false,
-    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" toggle-mikotask",
+    "on-click": "exec \"$HOME/.config/waybar/scripts/mikotask-toggle.sh\"",
     "restart-interval": 2
   },
   "custom/night-mode": {

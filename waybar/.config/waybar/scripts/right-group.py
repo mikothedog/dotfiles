@@ -199,7 +199,7 @@ def watch_button(action):
 
 if __name__ == "__main__":
     actions = {
-        "open-calendar": lambda: launch("mikocal"), "toggle-mikotask": toggle_mikotask,
+        "toggle-mikotask": toggle_mikotask,
         "memory": memory, "battery": battery,
         "night-mode": night_mode, "toggle-night-mode": lambda: night_mode(toggle=True),
     }
