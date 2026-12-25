@@ -16,7 +16,7 @@ hl.window_rule({
 hl.window_rule({
 	name = "ghostty-opacity",
 	match = { class = "com.mitchellh.ghostty" },
-	opacity = "0.98 0.98", -- active inactive
+	opacity = "0.99 0.98", -- active inactive
 })
 
 hl.window_rule({

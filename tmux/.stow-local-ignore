@@ -1,0 +1,21 @@
+# tmux loads themes directly from the repository.
+^/themes$
+^/backup$
+
+# GNU Stow defaults, since a local ignore file replaces them.
+RCS
+.+,v
+CVS
+\.\#.+
+\.cvsignore
+\.svn
+_darcs
+\.hg
+\.git
+\.gitignore
+\.gitmodules
+.+~
+\#.*\#
+^/README.*
+^/LICENSE.*
+^/COPYING

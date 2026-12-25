@@ -1,0 +1,22 @@
+# ~/.config/ghostty/themes/Miko
+background = #161616
+foreground = #F4F2EC
+cursor-color = #E07038
+selection-background = #35302A
+selection-foreground = #F4F2EC
+palette = 0=#161616
+palette = 1=#EFA08D
+palette = 2=#B6C39A
+palette = 3=#FF7800
+palette = 4=#A5BCC5
+palette = 5=#E18B61
+palette = 6=#A5BCC5
+palette = 7=#A8A49B
+palette = 8=#5E5B52
+palette = 9=#EFA08D
+palette = 10=#B6C39A
+palette = 11=#FF7800
+palette = 12=#A5BCC5
+palette = 13=#E18B61
+palette = 14=#A5BCC5
+palette = 15=#F4F2EC
