@@ -69,11 +69,11 @@ element selected {
 }
 
 element-icon {
-    size: 24px;
+    size: 20px;
     text-color: #FFFFFF;
 }
 
 element-text {
-    font: "JetBrains Mono 18px";
+    font: "JetBrains Mono 16px";
     text-color: inherit;
 }
