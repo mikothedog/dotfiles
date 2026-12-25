@@ -82,7 +82,7 @@ hl.window_rule({
 	match = {
 		title = "fastfetch popup",
 	},
-	size = { "monitor_w*0.55", "monitor_h*0.53" },
+	size = { "monitor_w*0.55", "monitor_h*0.48" },
 	rounding = 10,
 	rounding_power = 1.75,
 	float = true,
