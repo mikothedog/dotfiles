@@ -17,7 +17,7 @@ set -g display-panes-colour '#C86432'
 set -g window-status-style 'fg=#FFFFFF,bg=default'
 set -g window-status-activity-style 'fg=#FFFFFF,bg=default'
 set -g window-status-current-style 'fg=#161616,bg=default'
-set -g window-status-format '#[fg=#222222,bg=default]◥#[fg=#FFFFFF,bg=#222222] #I∖ #W #[fg=#222222,bg=default]◣'
+set -g window-status-format '#[fg=#222222,bg=default]◥#[fg=#FFFFFF,bg=#222222] #I#[fg=#5E5B52]∖#[fg=#FFFFFF,bg=#222222] #W #[fg=#222222,bg=default]◣'
 
 set -g window-status-current-format '#[fg=#E07038,bg=default]◥#[fg=#161616,bg=#E07038] #I∖ #W #[fg=#E07038,bg=default]◣'
 set -g window-status-separator ' '
