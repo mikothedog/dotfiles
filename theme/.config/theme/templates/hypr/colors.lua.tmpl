@@ -1,6 +1,9 @@
 return {
-  active_border = "{{ hyprland.active_border_start | hypr_rgb }} {{ hyprland.active_border_end | hypr_rgb }} 45deg",
+  active_border = {
+    colors = { "{{ hyprland.active_border_start | hypr_rgb }}", "{{ hyprland.active_border_end | hypr_rgb }}" },
+    angle = 45,
+  },
   inactive_border = "{{ hyprland.inactive_border | hypr_rgba(0.666666667) }}",
-  shadow = "{{ hyprland.shadow | hypr_rgba(0.933333333) }}",
+  shadow = {{ hyprland.shadow | argb(0.933333333) }},
   calendar_border = "{{ hyprland.calendar_border | hypr_rgb }}",
 }

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+shopt -s nullglob
+
+command -v nvim >/dev/null || exit 0
+runtime=${XDG_RUNTIME_DIR:-/run/user/$UID}
+directory=$runtime/miko-theme-nvim
+[[ -d $directory && ! -L $directory && -O $directory &&
+   $(stat -c %a -- "$directory") == 700 && -r $1/nvim/colors.lua ]] || exit 0
+
+for socket in "$directory"/*.sock; do
+    [[ -S $socket && ! -L $socket && -O $socket ]] || continue
+    timeout 0.5s nvim --server "$socket" --remote-expr         'exists("#MikoTheme#User#ThemeReload") ? execute("doautocmd <nomodeline> MikoTheme User ThemeReload") : ""'         >/dev/null 2>&1 || continue
+done

@@ -1,7 +1,6 @@
 # Move the directory to the second line
 format = '$all$directory$character'
 right_format = "$os"
-palette = "waybar"
 
 [username]
 format = '[$user]($style)'
@@ -17,11 +16,11 @@ symbol = " "
 symbol = " "
 
 [c]
-style = "sand bold"
+style = "yellow bold"
 symbol = " "
 
 [cpp]
-style = "sand bold"
+style = "yellow bold"
 symbol = " "
 
 [cmake]
@@ -76,7 +75,7 @@ symbol = " "
 symbol = " "
 
 [haxe]
-style = "bold sand"
+style = "bold yellow"
 symbol = " "
 
 [hg_branch]
@@ -170,15 +169,15 @@ Void = " "
 Windows = "󰍲 "
 
 [package]
-style = "accent bold"
+style = "red bold"
 symbol = "󰏗 "
 
 [perl]
-style = "sand bold"
+style = "yellow bold"
 symbol = " "
 
 [php]
-style = "sand bold"
+style = "yellow bold"
 symbol = " "
 
 [pijul_channel]
@@ -203,7 +202,7 @@ symbol = "󱘗 "
 symbol = " "
 
 [swift]
-style = "bold sand"
+style = "bold yellow"
 symbol = " "
 
 [zig]
@@ -213,38 +212,22 @@ symbol = " "
 symbol = " "
 
 [gleam]
-style = "bold sand"
+style = "bold yellow"
 
 [mojo]
-style = "bold sand"
+style = "bold yellow"
 
 [pulumi]
-style = "bold sand"
+style = "bold yellow"
 
 [quarto]
-style = "bold sand"
+style = "bold yellow"
 
 [raku]
-style = "sand bold"
+style = "yellow bold"
 
 [terraform]
-style = "bold sand"
+style = "bold yellow"
 
 [typst]
-style = "bold sand"
-
-[palettes.waybar]
-accent = "#C86432"
-sand = "#A8A49B"
-black = "#5E5B52"
-bright-black = "#A8A49B"
-red = "#C86432"
-green = "#F4F2EC"
-yellow = "#A8A49B"
-blue = "#A8A49B"
-purple = "#C86432"
-cyan = "#F4F2EC"
-white = "#F4F2EC"
-bright-blue = "#A8A49B"
-bright-cyan = "#F4F2EC"
-bright-yellow = "#C86432"
+style = "bold yellow"

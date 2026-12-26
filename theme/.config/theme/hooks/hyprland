@@ -1,0 +1,24 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+signature=${HYPRLAND_INSTANCE_SIGNATURE:-}
+[[ $signature =~ ^[A-Za-z0-9_.-]+$ && $signature != . && $signature != .. ]] || exit 0
+runtime=${XDG_RUNTIME_DIR:-/run/user/$UID}
+socket=$runtime/hypr/$signature/.socket.sock
+[[ -S $socket && ! -L $socket && -O $socket ]] || exit 0
+command -v hyprctl >/dev/null || exit 0
+
+# The deployed configs only launch apps on compositor startup.
+directory=${XDG_CONFIG_HOME:-"$HOME/.config"}/hypr
+[[ $directory/hyprland.lua -ef $HOME/dotfiles/hyprland/.config/hypr/hyprland.lua &&
+   $directory/hyprland.conf -ef $HOME/dotfiles/hyprland/.config/hypr/hyprland.conf ]] || exit 0
+if [[ -n ${HYPRLAND_CONFIG:-} && ! $HYPRLAND_CONFIG -ef $directory/hyprland.lua &&
+      ! $HYPRLAND_CONFIG -ef $directory/hyprland.conf ]]; then
+    exit 0
+fi
+[[ -r $1/hypr/colors.lua && -r $1/hypr/colors.conf ]] || exit 0
+
+reply=$(hyprctl reload)
+[[ $reply == ok ]] || { printf '%s\n' "$reply" >&2; exit 1; }
+errors=$(hyprctl configerrors)
+[[ -z $errors ]] || { printf '%s\n' "$errors" >&2; exit 1; }

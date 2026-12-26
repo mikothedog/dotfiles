@@ -1,5 +1,7 @@
 -- Window Rules
 -- See https://wiki.hypr.land/Configuring/Basics/Window-Rules/
+local colors = require("conf/theme")
+
 hl.window_rule({
 	name = "miko-drawers",
 	match = {
@@ -73,7 +75,7 @@ hl.window_rule({
 	},
 	float = true,
 	border_size = 5,
-	border_color = "#363636",
+	border_color = colors.calendar_border,
 	rounding = 10,
 	rounding_power = 1.75,
 })

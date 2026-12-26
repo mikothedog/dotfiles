@@ -22,9 +22,18 @@ stow -v -d "$PWD" -t "$HOME" "${packages[@]}"
 For one package use `stow -v -d "$PWD" -t "$HOME" waybar`.
 Always name packages explicitly to avoid creating package links in your home directory.
 
-Build and select the initial palette before launching Ghostty, Waybar, Rofi, or Mako.
+Build and select the initial palette before launching the themed apps.
 
 ```bash
 ~/.local/bin/theme build
 ~/.local/bin/theme miko
 ```
+
+Theme switches refresh Hyprland, tmux, and participating Neovim editors in place.
+Hyprlock and Fastfetch read the selected palette on their next invocation.
+Yazi uses terminal defaults and OpenCode uses its terminal-derived `system`
+theme.
+
+New Zsh shells use the generated Starship config when available. To update
+`STARSHIP_CONFIG` in an existing shell after the first successful build, run
+`export STARSHIP_CONFIG="${XDG_STATE_HOME:-$HOME/.local/state}/theme/current/starship/starship.toml"`.

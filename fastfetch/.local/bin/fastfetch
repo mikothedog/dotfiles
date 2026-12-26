@@ -1,0 +1,13 @@
+#!/usr/bin/env bash
+# Keep explicit Fastfetch config selections and the normal CLI options.
+for arg in "$@"; do
+    case $arg in
+        -c|--config|--config=*|-c?*) exec /usr/bin/fastfetch "$@" ;;
+    esac
+done
+
+config=${XDG_STATE_HOME:-"$HOME/.local/state"}/theme/current/fastfetch/config.json
+if [[ -r $config ]]; then
+    exec /usr/bin/fastfetch --config "$config" "$@"
+fi
+exec /usr/bin/fastfetch "$@"

@@ -5,7 +5,6 @@
 
 set -g status on
 set -g status-position bottom
-set -g status-style 'fg=#8C857B,bg=default'
 set -g status-justify centre
 
 set -g status-left-length 60
@@ -14,21 +13,8 @@ set -g status-left ''
 set -g status-right ''
 
 # Reserve four cells after each label for the selector and zoom marker.
-set -g window-status-format '#[fg=#BDB9AF,bg=default]⦁  #W    '
-set -g window-status-activity-style 'fg=#EAE6DC,bg=default'
-set -g window-status-bell-style 'fg=#E07038,bg=default'
+set -g window-status-format '#[fg=#{?@theme-window-fg,#{@theme-window-fg},default},bg=default]⦁  #W    '
 
 # Keep the selector in the same position when zoom changes.
-set -g window-status-current-format '#[fg=#EAE6DC,bg=default]⦁  #[nobold]#W#[nobold] #[fg=#E07038]⛶#[fg=#EAE6DC]#{?window_zoomed_flag, +,  }'
+set -g window-status-current-format '#[fg=#{?@theme-active-window-fg,#{@theme-active-window-fg},default},bg=default]⦁  #[nobold]#W#[nobold] #[fg=#{?@theme-accent,#{@theme-accent},default}]⛶#[fg=#{?@theme-active-window-fg,#{@theme-active-window-fg},default}]#{?window_zoomed_flag, +,  }'
 set -g window-status-separator '  '
-
-# Messages, command prompt, copy-mode & borders
-set -g message-style 'fg=#161616,bg=#E07038,bold'
-set -g message-command-style 'fg=#EAE6DC,bg=#26231E'
-set -g mode-style 'fg=#161616,bg=#E07038'
-
-set -g pane-border-style 'fg=#26231E'
-set -g pane-active-border-style 'fg=#E07038'
-set -g display-panes-colour '#8C857B'
-set -g display-panes-active-colour '#E07038'
-set -g clock-mode-colour '#E07038'

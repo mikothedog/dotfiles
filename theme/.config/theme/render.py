@@ -192,6 +192,17 @@ def validate_native(path, data):
         require(result.returncode == 0, result.stderr.decode(errors="replace").strip())
 
 
+def compose_fastfetch(source, colors):
+    # The native config is also the dark fallback. Replace just its label colors.
+    roles = {
+        "#C4A7E7": "iris", "#E0DEF4": "text", "#9CCFD8": "foam", "#6E6A86": "muted",
+        "#EB6F92": "love", "#F6C177": "gold", "#EA9A97": "rose", "#3E8FB0": "pine",
+        "#908CAA": "subtle",
+    }
+    return re.sub(r"#[0-9a-fA-F]{6}\b", lambda match: colors.get(
+        f"fastfetch.{roles.get(match[0].upper())}", match[0]), source).encode()
+
+
 def render_all(config):
     palettes = {}
     for path in source_files(config / "palettes", ".toml"):
@@ -208,20 +219,24 @@ def render_all(config):
 
     template_dir = config / "templates"
     composition = Path("starship/starship.toml")
+    fastfetch_output = Path("fastfetch/config.json")
+    composed = (composition, fastfetch_output)
     templates = {}
     for path in source_files(template_dir, ".tmpl", recursive=True):
         output = path.relative_to(template_dir).with_suffix("")
         require(all(re.fullmatch(r"[a-zA-Z0-9_][a-zA-Z0-9_.-]*", part)
                     for part in output.parts), f"Unsafe output path: {output}")
-        require(output.parts[0] not in {"mode", "toggle"} and output != composition
-                and composition not in output.parents, f"Reserved output path: {output}")
+        require(output.parts[0] not in {"mode", "toggle"} and output not in composed,
+                f"Reserved output path: {output}")
         require(output not in templates and not any(
-            old in output.parents or output in old.parents for old in (*templates, composition)),
+            old in output.parents or output in old.parents for old in (*templates, *composed)),
             f"Conflicting output path: {output}")
         templates[output] = path.read_text()
     require(templates, "No templates found")
     base = config.parent / "starship/starship.toml"
     starship = base.read_text() if base.exists() or base.is_symlink() else None
+    base = config.parent / "fastfetch/config.jsonc"
+    fastfetch = base.read_text() if base.exists() or base.is_symlink() else None
     fragment = Path("starship/palette.toml")
     builds = {}
     for name, (meta, colors) in sorted(palettes.items()):
@@ -239,6 +254,9 @@ def render_all(config):
                 raise ThemeError(f"{name}/{path}: {error}") from error
         if starship is not None and fragment in outputs:
             outputs[composition] = compose_starship(starship, outputs[fragment])
+        if fastfetch is not None:
+            outputs[fastfetch_output] = compose_fastfetch(fastfetch, colors)
+            validate_native(fastfetch_output, outputs[fastfetch_output])
         builds[name] = outputs
     return builds
 

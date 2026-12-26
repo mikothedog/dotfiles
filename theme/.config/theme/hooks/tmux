@@ -1,0 +1,18 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+command -v tmux >/dev/null || exit 0
+layout=$HOME/dotfiles/tmux/themes/miko
+[[ -r $1/tmux/colors.conf && -r $layout && $HOME/.tmux.conf -ef $HOME/dotfiles/tmux/.tmux.conf ]] || exit 0
+
+default=${TMUX_TMPDIR:-/tmp}/tmux-$UID/default
+explicit=${TMUX:-}
+explicit=${explicit%%,*}
+status=0
+for socket in "$default" "$explicit"; do
+    [[ -S $socket && ! -L $socket && -O $socket ]] || continue
+    timeout 0.5s tmux -N -S "$socket" display-message -p '#{pid}' >/dev/null 2>&1 || continue
+    timeout 1s tmux -N -S "$socket" source-file "$1/tmux/colors.conf" "$layout" || status=1
+    [[ $socket != "$explicit" ]] || break
+done
+exit "$status"
