@@ -16,5 +16,6 @@ set -g status-right ''
 set -g window-status-format '#[fg=#{?@theme-window-fg,#{@theme-window-fg},default},bg=default]⦁  #W    '
 
 # Keep the selector in the same position when zoom changes.
+set -g window-status-current-style default
 set -g window-status-current-format '#[fg=#{?@theme-active-window-fg,#{@theme-active-window-fg},default},bg=default]⦁  #[nobold]#W#[nobold] #[fg=#{?@theme-accent,#{@theme-accent},default}]⛶#[fg=#{?@theme-active-window-fg,#{@theme-active-window-fg},default}]#{?window_zoomed_flag, +,  }'
 set -g window-status-separator '  '

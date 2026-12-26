@@ -48,6 +48,7 @@ cursor-style-blink = true
 font-family = JetBrains Mono
 font-size = 13
 gtk-single-instance = true
+app-notifications = no-config-reload
 config-file = ~/.local/state/theme/current/ghostty/colors.conf
 
 keybind = ctrl+k=scroll_page_up
