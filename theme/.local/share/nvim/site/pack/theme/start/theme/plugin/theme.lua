@@ -30,5 +30,6 @@ uv.fs_mkdir(directory, 448) -- 0700
 local info = uv.fs_lstat(directory)
 if info and info.type == "directory" and info.uid == uid and info.mode % 512 == 448 then
   local socket = ("%s/%d.sock"):format(directory, uv.os_getpid())
-  vim.fn.serverstart(socket)
+  -- Live reload is optional when socket creation is restricted or the path is too long.
+  pcall(vim.fn.serverstart, socket)
 end
