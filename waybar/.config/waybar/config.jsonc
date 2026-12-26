@@ -20,7 +20,7 @@
     "custom/network",
     "custom/clock-icon",
     "custom/mikotask",
-    "custom/night-mode",
+    "custom/theme",
     "custom/center-clock"
   ],
   "hyprland/workspaces": {
@@ -123,10 +123,11 @@
     "on-click": "exec \"$HOME/.config/waybar/scripts/mikotask-toggle.sh\"",
     "restart-interval": 2
   },
-  "custom/night-mode": {
-    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" night-mode watch",
+  "custom/theme": {
+    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" theme watch",
     "return-type": "json",
-    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" toggle-night-mode",
+    "on-click": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" next-theme",
+    "on-click-right": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" pick-theme",
     "restart-interval": 2,
     "exec-on-event": false
   },

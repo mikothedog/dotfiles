@@ -7,6 +7,8 @@ import json
 import os
 from pathlib import Path
 import sqlite3
+import shutil
+import subprocess
 import sys
 import time
 
@@ -17,8 +19,8 @@ CALENDAR_ICON = "󰸗"  # calendar-month
 TASK_ICON = "󰉹"  # format-list-bulleted
 TASK_DB = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share") / "mikotask/tasks.db"
 TASK_BUS = "local.mikotask.app"
-MOON_ICON = "󰖔"  # weather-night
-SUN_ICON = "󰖙"  # weather-sunny
+THEME_ICON = "󰏘"  # palette
+THEME_CLI = Path.home() / ".local/bin/theme"
 
 
 def emit(text, tooltip="", state=""):
@@ -82,8 +84,11 @@ def battery():
 
 
 def launch(name):
-    app = Path.home() / "dev/projects/rust" / name / "target/release" / name
-    os.execl(app, str(app))
+    app = shutil.which(name) or Path.home() / "dev/projects/rust" / name / "target/release" / name
+    if not os.access(app, os.X_OK):
+        return
+    # Keep the app alive when Waybar reloads and terminates its click process group.
+    subprocess.Popen([app], start_new_session=True)
 
 
 def toggle_mikotask():
@@ -124,28 +129,43 @@ def task_tooltip():
     return "\n".join(lines) if rows else "No open tasks"
 
 
-def night_mode():
+def active_theme():
     try:
-        mode = (THEME / "mode").read_text().strip()
+        return THEME.readlink().name
     except OSError:
-        mode = ""
-    if mode == "light":
-        emit(MOON_ICON, "Switch to dark mode")
-    elif mode == "dark":
-        emit(SUN_ICON, "Switch to light mode")
+        return ""
+
+
+def show_theme():
+    name = escape(active_theme()) or "None"
+    emit(THEME_ICON, f"Theme: <b>{name}</b>\nLeft click: Next theme\nRight click: Choose theme")
+
+
+def switch_theme(pick=False):
+    listing = subprocess.check_output([THEME_CLI, "list"], text=True)
+    names = [line.removesuffix(" (active)") for line in listing.splitlines()
+             if " " not in line or line.endswith(" (active)")]
+    names.sort()
+    if not names:
+        return
+    active = active_theme()
+    index = names.index(active) if active in names else -1
+    if pick:
+        result = subprocess.run(
+            ["rofi", "-dmenu", "-p", "Theme", "-no-custom", "-selected-row", str(max(index, 0))],
+            input="\n".join(names) + "\n", text=True, stdout=subprocess.PIPE)
+        name = result.stdout.strip()
+        if result.returncode or name not in names:
+            return
     else:
-        emit(SUN_ICON, "No active theme", "unavailable")
-
-
-def toggle_night_mode():
-    theme = Path.home() / ".local/bin/theme"
-    os.execl(theme, str(theme), "toggle")
+        name = names[(index + 1) % len(names)]
+    os.execl(THEME_CLI, str(THEME_CLI), name)
 
 
 def watch_button(action):
     from watch import watch_files
-    if action == "night-mode":
-        watch_files([], night_mode, follow_link=THEME)
+    if action == "theme":
+        watch_files([], show_theme, follow_link=THEME)
     else:
         running = False
 
@@ -168,7 +188,8 @@ if __name__ == "__main__":
     actions = {
         "toggle-mikotask": toggle_mikotask,
         "memory": memory, "battery": battery,
-        "night-mode": night_mode, "toggle-night-mode": toggle_night_mode,
+        "theme": show_theme, "next-theme": switch_theme,
+        "pick-theme": lambda: switch_theme(pick=True),
     }
     try:
         action = sys.argv[1]

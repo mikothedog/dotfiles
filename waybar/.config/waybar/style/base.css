@@ -36,7 +36,7 @@ window#waybar > box {
 #custom-battery,
 #custom-clock-icon,
 #custom-mikotask,
-#custom-night-mode,
+#custom-theme,
 #custom-mikocodex {
     background-color: @card_bg;
     color: @parchment;

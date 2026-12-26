@@ -1,5 +1,6 @@
 """Provide Waybar's clock and its calendar tooltip."""
 
+import os
 import calendar
 from contextlib import closing
 from datetime import date, datetime, time, timedelta
@@ -9,7 +10,7 @@ from pathlib import Path
 import sqlite3
 import sys
 
-COMPACT = Path(__file__).with_name(".compact-clock")
+COMPACT = Path(os.getenv("XDG_STATE_HOME") or Path.home() / ".local/state") / "waybar/compact-clock"
 
 
 WEEKDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
@@ -139,6 +140,7 @@ def main():
 
 
 if __name__ == "__main__":
+    COMPACT.parent.mkdir(parents=True, exist_ok=True)
     if sys.argv[1:] == ["watch"]:
         from watch import watch_files
         watch_files([COMPACT], main, minute=True)
