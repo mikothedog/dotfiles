@@ -243,7 +243,7 @@ def open_settings():
         os.execvp("nm-connection-editor", ["nm-connection-editor"])
     for app in ("nmtui", "impala"):
         if shutil.which(app):
-            os.execvp("ghostty", ["ghostty", "-e", app])
+            os.execvp("ghostty", ["ghostty", "+new-window", "-e", app])
 
 
 def toggle_wifi():

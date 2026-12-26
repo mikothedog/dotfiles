@@ -21,7 +21,7 @@
         "format": " {}",
         "tooltip": true,
         "tooltip-format": "Open bluetui",
-        "on-click": "ghostty -e bluetui",
+        "on-click": "ghostty +new-window -e bluetui",
     },
     "tray": {
         "icon-size": 20,

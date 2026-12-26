@@ -73,13 +73,13 @@
       "[||||||.]",
       "[|||||||]"
     ],
-    "on-click": "exec ghostty -e btop"
+    "on-click": "exec ghostty +new-window -e btop"
   },
   "custom/memory": {
     "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" memory watch",
     "return-type": "json",
     "exec-on-event": false,
-    "on-click": "exec ghostty -e btop",
+    "on-click": "exec ghostty +new-window -e btop",
     "restart-interval": 2
   },
   "wireplumber": {

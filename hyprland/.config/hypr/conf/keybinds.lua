@@ -1,8 +1,8 @@
 -- See https://wiki.hypr.land/Configuring/Basics/Binds/
 
-local terminal = "ghostty"
+local terminal = "ghostty +new-window"
 local systemMonitor = terminal .. " -e btop"
-local fileManager = "ghostty --title=Yazi -e /sbin/yazi"
+local fileManager = terminal .. " --title=Yazi -e /sbin/yazi"
 local musicPlayer = "spotify-launcher"
 local toggleMenu = "~/.config/rofi/scripts/rofi-toggle.sh"
 local zenAI = "~/.config/rofi/scripts/zen-ai.sh"
