@@ -9,3 +9,58 @@ Thumbs.db
 
 # Stow backups (if any)
 **/~*
+
+# Private files and local overrides
+.env.*
+!.env.example
+*.secrets
+*.pem
+*.key
+*.p12
+*.pfx
+*.kdbx
+id_rsa
+id_ed25519
+.ssh/
+.gnupg/
+.aws/
+.codex/
+auth.json
+credentials.json
+secrets.json
+*.local
+!.local/
+*.local.conf
+*.local.lua
+*.local.toml
+*.local.json
+
+# Backups and editor files
+backup/
+backups/
+*.bak
+*.orig
+*.rej
+*.swp
+*.swo
+*~
+.#*
+\#*\#
+
+# Runtime state and builds
+__pycache__/
+*.py[cod]
+.cache/
+node_modules/
+*.so
+*.o
+*.log
+*.tmp
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+/opencode/.config/opencode/package.json
+/opencode/.config/opencode/package-lock.json
+/opencode/.config/opencode/bun.lock

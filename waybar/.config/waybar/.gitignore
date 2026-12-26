@@ -1,5 +1,4 @@
 scripts/*.so
-scripts/.calendar-button
-scripts/.compact-clock
 **/__pycache__/
 scripts/active-window.json
+/theme.css
