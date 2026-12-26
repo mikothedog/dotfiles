@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 set -eu
 
-app="$HOME/dev/projects/rust/mikocodex/target/release/mikocodex"
+app=$(command -v mikocodex) || app="$HOME/dev/projects/rust/mikocodex/target/release/mikocodex"
+[[ -x $app ]] || exit 0
 exec 9>"${XDG_RUNTIME_DIR:?}/mikocodex-toggle.lock"
 flock 9
 

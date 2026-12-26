@@ -1,0 +1,20 @@
+#!/bin/bash
+
+# Get the default sink ID (the one marked with *)
+DEFAULT_SINK=$(wpctl status | grep -A0 'Audio/Sink' | grep '^\*' | awk '{print $2}')
+
+# If that failed, fallback to default sink
+if [ -z "$DEFAULT_SINK" ]; then
+    DEFAULT_SINK="@DEFAULT_AUDIO_SINK@"
+fi
+
+# Get current state line, e.g. "Volume: 0.50 [MUTED]" or "Volume: 0.50"
+STATE_LINE=$(wpctl get-volume "$DEFAULT_SINK")
+
+if echo "$STATE_LINE" | grep -q "\[MUTED\]"; then
+    wpctl set-mute "$DEFAULT_SINK" 0
+    notify-send -h string:x-canonical-private-synchronous:sys-notify "Volume: $(wpctl get-volume @DEFAULT_AUDIO_SINK@ | awk '{print int($2 * 100)}')%"
+else
+    wpctl set-mute "$DEFAULT_SINK" 1
+    notify-send -h string:x-canonical-private-synchronous:sys-notify "Muted"
+fi

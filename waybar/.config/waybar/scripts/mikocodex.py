@@ -5,10 +5,14 @@ import os
 from pathlib import Path
 import selectors
 import socket
+import shutil
 import subprocess
 import time
 
-APP = Path.home() / "dev/projects/rust/mikocodex/target/release/mikocodex"
+APP = shutil.which("mikocodex") or Path.home() / "dev/projects/rust/mikocodex/target/release/mikocodex"
+if not os.access(APP, os.X_OK):
+    print(json.dumps({"text": ""}), flush=True)
+    raise SystemExit
 HYPR = Path(os.environ["XDG_RUNTIME_DIR"]) / "hypr" / os.environ["HYPRLAND_INSTANCE_SIGNATURE"]
 
 

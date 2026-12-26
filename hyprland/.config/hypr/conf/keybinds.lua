@@ -8,7 +8,6 @@ local toggleMenu = "~/.config/rofi/scripts/rofi-toggle.sh"
 local zenAI = "~/.config/rofi/scripts/zen-ai.sh"
 local editor = terminal .. " -e /sbin/nvim"
 local browser = "zen-browser"
-local calendar = "~/.local/bin/waybar-calendar"
 local bluetui = terminal .. " -e /sbin/bluetui"
 local impala = terminal .. " -e /sbin/impala"
 local fastfetch = terminal
@@ -107,7 +106,7 @@ hl.bind(
 	),
 	{ locked = true, repeating = true }
 )
-hl.bind("XF86AudioMute", hl.dsp.exec_cmd("~/scripts/toggle-mute.sh"), { locked = true, repeating = true })
+hl.bind("XF86AudioMute", hl.dsp.exec_cmd("~/.local/bin/toggle-mute"), { locked = true, repeating = true })
 hl.bind(
 	"XF86AudioMicMute",
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
