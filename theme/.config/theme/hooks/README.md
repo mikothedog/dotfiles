@@ -7,9 +7,8 @@ each hook. A hook has five seconds to finish. Failures are reported individually
 
 Hooks should check that the application is already running and use its supported
 live refresh mechanism. Skip unavailable tools and unconfigured consumers.
-Ghostty reloads through the session bus owner's SIGUSR2 handler. Waybar watches
-the empty `waybar-reload.css` import in the theme state directory for a
-stylesheet-only refresh. The first theme selection creates this file.
+Ghostty reloads through the session bus owner's SIGUSR2 handler. Waybar reloads
+on SIGUSR2 and reads the stylesheet for the newly selected palette.
 The Hyprland hook requests a config reload over IPC. Its launch commands run
 at compositor startup. The tmux hook sources the generated color fragment and
 the handwritten status layout with the existing server.
@@ -30,3 +29,8 @@ Fastfetch's handwritten config uses JSON syntax and the original dark label
 colors. The build substitutes those colors using each palette's `fastfetch`
 table. The installed launcher uses the generated config unless given an explicit
 `--config`.
+
+The theme hook sends a reload datagram to listening Unix sockets in
+`$XDG_RUNTIME_DIR/theme`. Clients can read the new palette from
+`theme/current/theme/colors.json` under the state directory. Mako reloads
+over D-Bus. The desktop hook updates the GNOME color-scheme preference.

@@ -1,39 +1,107 @@
-<p align="center">
-  <img src="shared-assets/.config/assets/logo.png" alt="Bla"/>
-</p>
+# Arch Linux desktop dotfiles
 
-## Installation
+<img src="shared-assets/.config/assets/logo.png" alt="Fastfetch logo" width="160">
 
-Initialize Neovim and preview the explicit package list in Bash.
+GNU Stow packages for a Hyprland Lua desktop. The setup below selects **Vesper**
+and uses the default XDG directories under your home directory. Keep the checkout
+at `~/dotfiles` for the tmux layout and reload hooks.
+
+## Packages
+
+| Package | Contents |
+| --- | --- |
+| fastfetch | System summary and a palette-aware launcher |
+| ghostty | Terminal configuration and color presets |
+| hyprland | Compositor, Hypridle, Hyprlock, Hyprpaper, shortcuts and toggle-mute |
+| mako | Notifications |
+| nvim | [Neovim configuration](https://github.com/mikothedog/nvim-config) submodule |
+| opencode | Local Ollama provider and system TUI theme |
+| rofi | Application launcher and optional AI picker |
+| shared-assets | Fastfetch logo |
+| spotify-launcher | Spotify launcher options |
+| starship | Prompt layout and fallback colors |
+| theme | Palette sources, renderer, reload hooks, CLI and Neovim site plugin |
+| tmux | Terminal multiplexer configuration and status layout |
+| waybar | Panel, native active-window module and Python helpers |
+| yazi | File manager settings, keymaps and plugin manifest |
+| zsh | Environment, PATH and interactive shell |
+
+## Requirements
+
+Install Git, GNU Stow, Bash, coreutils, util-linux, procps-ng and Python 3.11
+or newer. Use Hyprland with Lua configuration support (0.55+), hypridle,
+hyprlock, hyprpaper, Ghostty, Mako, Rofi and Waybar with CFFI support.
+Install the applications for the packages you select, JetBrains Mono and a
+Nerd Font for icons.
+
+Waybar needs make, a C compiler, pkgconf, gtk3, glib2, json-glib,
+python-gobject, iproute2 and a session bus. Zsh uses starship, zoxide and
+zsh-autosuggestions. Desktop bindings use wl-clipboard, cliphist, grim,
+slurp, libnotify, wireplumber, playerctl, brightnessctl and rofi-emoji.
+Review [the bindings](hyprland/.config/hypr/conf/keybinds.lua) for optional apps.
+
+## Install
+
+Run in Bash. Back up conflicting files outside the checkout before deployment.
+Create real parent directories so Stow can share them with local app state.
+Keep the theme configuration directory folded so the renderer sees regular
+palette files and executable hooks.
 
 ```bash
+git clone --recurse-submodules https://github.com/mikothedog/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-git submodule update --init --recursive
+mkdir -p ~/.config/{hypr,opencode} ~/.local/bin ~/.local/share/nvim/site
 packages=(fastfetch ghostty hyprland mako nvim opencode rofi shared-assets spotify-launcher starship theme tmux waybar yazi zsh)
-stow -n -v -d "$PWD" -t "$HOME" "${packages[@]}"
+stow -nv -d "$PWD" -t "$HOME" "${packages[@]}"
 ```
 
-After reviewing the preview, deploy from the same shell.
+Resolve conflicts shown in the preview, then continue in the same shell.
 
 ```bash
 stow -v -d "$PWD" -t "$HOME" "${packages[@]}"
-```
-
-For one package use `stow -v -d "$PWD" -t "$HOME" waybar`.
-Always name packages explicitly to avoid creating package links in your home directory.
-
-Build and select the initial palette before launching the themed apps.
-
-```bash
 ~/.local/bin/theme build
-~/.local/bin/theme miko
+make -B -C ~/.config/waybar
+~/.local/bin/theme vesper
+~/.local/bin/theme check
 ```
 
-Theme switches refresh Hyprland, tmux, and participating Neovim editors in place.
-Hyprlock and Fastfetch read the selected palette on their next invocation.
-Yazi uses terminal defaults and OpenCode uses its terminal-derived `system`
-theme.
+Start a new Zsh shell to pick up the generated Starship config. For an existing
+checkout initialize Neovim with `git submodule update --init --recursive`.
+Neovim bootstraps lazy.nvim at startup. Install TPM in
+`~/.tmux/plugins/tpm` and press Ctrl-a then Shift-I in tmux. Run
+`ya pkg install` for Yazi's plugins.
 
-New Zsh shells use the generated Starship config when available. To update
-`STARSHIP_CONFIG` in an existing shell after the first successful build, run
-`export STARSHIP_CONFIG="${XDG_STATE_HOME:-$HOME/.local/state}/theme/current/starship/starship.toml"`.
+## Personalize
+
+- Adjust `~/.config/hypr/conf/monitors.lua` (HDMI-A-2 at 4K 120 Hz with an
+  automatic fallback) and `conf/input.lua` (US and Hebrew layouts).
+- Supply `~/Pictures/wallpapers/februus.png` for Hyprpaper and
+  `~/Pictures/wallpapers/gruvbox_girl.png` for Hyprlock or edit those paths.
+  Create `~/Pictures/Screenshots` for the screenshot shortcut.
+- The AI picker uses zen-ai and Ollama. OpenCode expects a local Ollama service
+  with the models listed in its config. The battery shortcut uses mouse-battery.
+  See [Waybar setup](waybar/.config/waybar/README.md) for optional integrations.
+
+## Themes
+
+Run `theme list`, `theme current` or `theme vesper`. Run `theme build` after
+changing palettes, templates, Fastfetch or Starship. Use `theme check` to
+detect stale outputs and `theme reload` to retry the hooks. Only paired
+palettes support `theme toggle` (miko and miko-light). **`theme delete NAME`
+deletes the inactive source file in this checkout and edits its toggle partner.**
+
+Generated files live under `~/.local/state/theme/current`. Ghostty, Mako and
+Rofi expect this default layout. Switching refreshes running Ghostty, Mako,
+Waybar, Hyprland, tmux and participating Neovim instances and updates the
+desktop color preference. Hyprlock, Rofi and Fastfetch read colors on launch.
+Yazi uses terminal colors and OpenCode uses its system theme. Their generated
+templates are optional. See [hook details](theme/.config/theme/hooks/README.md).
+
+## Update and troubleshoot
+
+From the checkout, run `git pull --ff-only` and `git submodule update --init --recursive`.
+Preview changes with `stow -nRv -t "$HOME" waybar`, apply with
+`stow -Rv -t "$HOME" waybar` or remove links with `stow -Dv -t "$HOME" waybar`.
+Substitute another package as needed. Rebuild Waybar after relocating or
+changing its native code. For missing colors run `theme build`, select a palette,
+then check `theme check` and `hyprctl configerrors`.
