@@ -1,0 +1,14 @@
+* {
+    theme-window-bg: {{ rofi.window_bg | hex }};
+    theme-surface: {{ rofi.surface | hex }};
+    {{? rofi.hover_bg }}theme-hover-bg: {{ rofi.hover_bg | hex }};
+    {{? rofi.border }}theme-border: {{ rofi.border | hex }};
+    theme-fg: {{ rofi.fg | hex }};
+    theme-prompt-fg: {{ rofi.prompt_fg | hex }};
+    theme-placeholder-fg: {{ rofi.placeholder_fg | hex }};
+    {{? rofi.icon_fg }}theme-icon-fg: {{ rofi.icon_fg | hex }};
+    theme-accent: {{ rofi.accent | hex }};
+    theme-selection-bg: {{ rofi.selection_bg | hex }};
+    theme-selection-fg: {{ rofi.selection_fg | hex }};
+    theme-urgent: {{ rofi.urgent | hex }};
+}

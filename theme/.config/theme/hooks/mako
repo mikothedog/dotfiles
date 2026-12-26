@@ -1,0 +1,19 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]] || exit 0
+command -v busctl >/dev/null || exit 0
+executable=$(command -v mako) || exit 0
+config=${XDG_CONFIG_HOME:-"$HOME/.config"}/mako/config
+[[ -r $config ]] && grep -Fxq "include=$1/mako/colors.conf" "$config" || exit 0
+
+dbus=(busctl --user --auto-start=no call)
+daemon=(org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus)
+reply=$("${dbus[@]}" "${daemon[@]}" GetNameOwner s org.freedesktop.Notifications 2>/dev/null) || exit 0
+[[ $reply =~ ^s\ \"(:[0-9]+\.[0-9]+)\"$ ]] || exit 0
+owner=${BASH_REMATCH[1]}
+reply=$("${dbus[@]}" "${daemon[@]}" GetConnectionUnixProcessID s "$owner" 2>/dev/null) || exit 0
+[[ $reply =~ ^u\ ([0-9]+)$ ]] || exit 0
+process=/proc/${BASH_REMATCH[1]}
+[[ -O $process && $process/exe -ef $executable ]] || exit 0
+"${dbus[@]}" "$owner" /fr/emersion/Mako fr.emersion.Mako Reload

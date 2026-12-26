@@ -1,0 +1,22 @@
+background = {{ ui.background | hex }}
+foreground = {{ ui.fg | hex }}
+selection-background = {{ ui.selection | hex }}
+selection-foreground = {{ ui.selection_fg | hex }}
+cursor-color = {{ ui.cursor | hex }}
+{{? ghostty.cursor_text }}cursor-text = {{ ghostty.cursor_text | hex }}
+palette = 0={{ ansi.normal.0 | hex }}
+palette = 1={{ ansi.normal.1 | hex }}
+palette = 2={{ ansi.normal.2 | hex }}
+palette = 3={{ ansi.normal.3 | hex }}
+palette = 4={{ ansi.normal.4 | hex }}
+palette = 5={{ ansi.normal.5 | hex }}
+palette = 6={{ ansi.normal.6 | hex }}
+palette = 7={{ ansi.normal.7 | hex }}
+palette = 8={{ ansi.bright.0 | hex }}
+palette = 9={{ ansi.bright.1 | hex }}
+palette = 10={{ ansi.bright.2 | hex }}
+palette = 11={{ ansi.bright.3 | hex }}
+palette = 12={{ ansi.bright.4 | hex }}
+palette = 13={{ ansi.bright.5 | hex }}
+palette = 14={{ ansi.bright.6 | hex }}
+palette = 15={{ ansi.bright.7 | hex }}

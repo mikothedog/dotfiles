@@ -1,0 +1,182 @@
+#!/usr/bin/env bash
+set -euo pipefail
+export LC_ALL=C
+umask 077
+config=${XDG_CONFIG_HOME:-"$HOME/.config"}/theme
+state=${XDG_STATE_HOME:-"$HOME/.local/state"}/theme
+marker=theme-render-v1
+
+fail() { printf 'theme: %s\n' "$*" >&2; exit 1; }
+exists() { [[ -e $1 || -L $1 ]]; }
+valid_name() {
+    [[ $1 =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || return 1
+    case $1 in build|check|current|help|list|reload|toggle|mode) return 1 ;; esac
+}
+canonical() {
+    case $1 in
+        Miko) name=miko ;;
+        'Miko Light'|'Miko light'|Miko-light|Miko-Light) name=miko-light ;;
+        *) name=$1 ;;
+    esac
+}
+private_dir() { [[ ! -L $1 && -d $1 && -O $1 && $(stat -c %a -- "$1") == 700 ]]; }
+private_file() { [[ ! -L $1 && -f $1 && -O $1 && $(stat -c '%a:%h' -- "$1") == 600:1 ]]; }
+local_path() {
+    [[ $(stat -c %d -- "$1") == $(stat -c %d -- .) ]] &&
+        ! mountpoint -q -- "$1"
+}
+
+usage() {
+    printf '%s\n' 'Usage: theme {list|build|check|current|toggle|reload|<name>}'
+}
+[[ $# == 1 ]] || { usage >&2; exit 2; }
+case $1 in
+    help|-h|--help) usage; exit ;;
+    build|check|current|list|reload|toggle) command=$1 ;;
+    *) command=select; canonical "$1"; valid_name "$name" || fail 'Invalid palette name' ;;
+esac
+[[ $config == /* && $state == /* ]] || fail 'XDG config and state paths must be absolute'
+
+if ! exists "$state"; then
+    if [[ $command == build ]]; then
+        mkdir -p -- "${state%/*}"
+        mkdir -m 700 -- "$state" || private_dir "$state" || fail 'Cannot create state directory'
+    elif [[ $command == list || $command == check || $command == current ]]; then
+        [[ $command != list ]] || {
+            shopt -s nullglob
+            for palette in "$config"/palettes/*.toml; do
+                name=${palette##*/}; name=${name%.toml}
+                [[ ! -L $palette && -f $palette ]] && valid_name "$name" || fail "Invalid palette source: $palette"
+                printf '%s (unbuilt)\n' "$name"
+            done
+            exit
+        }
+        fail 'State is uninitialized. Run theme build'
+    else
+        fail 'State is uninitialized. Run theme build'
+    fi
+fi
+private_dir "$state" || fail "Unsafe state directory: $state"
+cd -P -- "$state"
+private_dir . || fail "Unsafe state directory: $state"
+
+if [[ $command == build ]] && ! exists switch.lock; then
+    (set -o noclobber; : > switch.lock) 2>/dev/null || :
+fi
+private_file switch.lock && local_path switch.lock || fail 'Missing or unsafe switch.lock. Run theme build'
+exec 9<switch.lock
+case $command in list|current|check) flock -s 9 ;; *) flock -x 9 ;; esac
+[[ /proc/$$/fd/9 -ef switch.lock ]] || fail 'switch.lock changed while acquiring the lock'
+
+run_hooks() {
+    local hook status=0
+    shopt -s nullglob
+    for hook in "$config"/hooks/*; do
+        [[ ! -L $hook && -f $hook && -x $hook ]] || continue
+        if ! timeout --kill-after=1s 5s "$hook" "$state/current" "$1" 9<&-; then
+            printf 'theme: reload hook failed: %s\n' "${hook##*/}" >&2
+            status=1
+        fi
+    done
+    return "$status"
+}
+
+if [[ $command == build ]]; then
+    # The inherited lock survives the shell if interrupted during publication.
+    result=$(python3 -B "$config/render.py" build "$config" "$PWD") || exit
+    printf '%s\n' "${result#*$'\n'}"
+    if [[ ${result%%$'\n'*} == reload ]]; then
+        run_hooks build
+    fi
+    exit
+elif [[ $command == check ]]; then
+    exec python3 -B "$config/render.py" check "$config" "$PWD"
+fi
+! exists .theme-build || fail 'An interrupted build needs recovery. Run theme build'
+
+declare -A inventory=()
+if exists .managed-palettes; then
+    private_file .managed-palettes && local_path .managed-palettes || fail 'Unsafe inventory'
+    inventory_text=$(<.managed-palettes)
+    [[ -n $inventory_text ]] && cmp -s .managed-palettes <(printf '%s\n' "$inventory_text") || fail 'Malformed inventory'
+    while IFS= read -r entry; do
+        valid_name "$entry" || fail 'Malformed inventory'
+        [[ ! ${inventory[$entry]+set} ]] || fail 'Duplicate inventory entry'
+        inventory[$entry]=1
+    done <<< "$inventory_text"
+fi
+
+built() {
+    [[ ${inventory[$1]+set} ]] && private_dir "$1" && local_path "$1" &&
+        private_file "$1/.theme-managed" && local_path "$1/.theme-managed" &&
+        cmp -s "$1/.theme-managed" <(printf '%s %s\n' "$marker" "$1")
+}
+read_metadata() {
+    private_file "$1" && local_path "$1" || fail "Missing or unsafe metadata: $1"
+    REPLY=$(<"$1")
+    cmp -s "$1" <(printf '%s\n' "$REPLY") || fail "Malformed metadata: $1"
+}
+active=
+if exists current; then
+    [[ -L current && $(stat -c %u -- current) == "$EUID" ]] || fail 'Unsafe current selection'
+    IFS= read -r -d '' active < <(readlink -z -- current) || fail 'Unreadable current selection'
+    valid_name "$active" && built "$active" || fail 'Broken current selection'
+fi
+
+case $command in
+    list)
+        shopt -s nullglob
+        for palette in "$config"/palettes/*.toml; do
+            name=${palette##*/}; name=${name%.toml}
+            [[ ! -L $palette && -f $palette ]] && valid_name "$name" || fail "Invalid palette source: $palette"
+            if [[ $name == "$active" ]]; then
+                printf '%s (active)\n' "$name"
+            elif built "$name"; then
+                printf '%s\n' "$name"
+            else
+                printf '%s (unbuilt)\n' "$name"
+            fi
+        done
+        if [[ -n $active && ! -f $config/palettes/$active.toml ]]; then
+            printf '%s (active, source missing)\n' "$active"
+        fi
+        exit ;;
+    current)
+        [[ -n $active ]] || fail 'No active palette'
+        printf '%s\n' "$active"
+        exit ;;
+    reload)
+        [[ -n $active ]] || fail 'No active palette'
+        name=$active ;;
+    toggle)
+        [[ -n $active ]] || fail 'No active palette'
+        read_metadata "$active/toggle"
+        [[ -n $REPLY ]] || fail "Palette $active has no toggle partner"
+        name=$REPLY ;;
+esac
+
+valid_name "$name" && built "$name" || fail "Palette $name is not built. Run theme build"
+read_metadata "$name/mode"
+[[ $REPLY == dark || $REPLY == light ]] || fail "Invalid mode for $name"
+read_metadata "$name/toggle"
+partner=
+if [[ -n $REPLY ]]; then
+    partner=$REPLY
+    valid_name "$partner" && [[ $partner != "$name" ]] && built "$partner" || fail "Invalid toggle partner for $name"
+    read_metadata "$partner/mode"
+    [[ $REPLY == dark || $REPLY == light ]] || fail "Invalid mode for $partner"
+    read_metadata "$partner/toggle"
+    [[ $REPLY == "$name" ]] || fail "Nonreciprocal toggle partner for $name"
+fi
+[[ $command != toggle || $partner == "$active" ]] || fail "Nonreciprocal toggle partner for $active"
+if [[ $command == reload ]]; then
+    run_hooks reload
+    exit
+fi
+[[ $name != "$active" ]] || exit 0
+
+next=".switch-$BASHPID-$RANDOM-$RANDOM"
+ln -sT -- "$name" "$next"
+trap 'if [[ -L $next ]]; then unlink -- "$next"; fi' EXIT
+mv -Tf -- "$next" current
+run_hooks switch

@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]] || exit 0
+command -v gsettings >/dev/null || exit 0
+case $(<"$1/mode") in
+    dark) preference=prefer-dark ;;
+    light) preference=prefer-light ;;
+    *) exit 1 ;;
+esac
+schema=org.gnome.desktop.interface
+gsettings list-keys "$schema" 2>/dev/null | grep -Fx color-scheme >/dev/null || exit 0
+existing=$(gsettings get "$schema" color-scheme)
+[[ $existing == "'$preference'" ]] || gsettings set "$schema" color-scheme "$preference"

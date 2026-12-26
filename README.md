@@ -9,7 +9,7 @@ Initialize Neovim and preview the explicit package list in Bash.
 ```bash
 cd ~/dotfiles
 git submodule update --init --recursive
-packages=(fastfetch ghostty hyprland mako nvim opencode rofi shared-assets spotify-launcher starship tmux waybar yazi zsh)
+packages=(fastfetch ghostty hyprland mako nvim opencode rofi shared-assets spotify-launcher starship theme tmux waybar yazi zsh)
 stow -n -v -d "$PWD" -t "$HOME" "${packages[@]}"
 ```
 

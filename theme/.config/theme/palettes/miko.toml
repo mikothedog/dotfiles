@@ -1,0 +1,97 @@
+[meta]
+name = "miko"
+mode = "dark"
+toggle = "miko-light"
+
+[ui]
+background = "#161616"
+surface = "#1A1A1A"
+surface_raised = "#222222"
+border = "#2E2E2E"
+fg = "#F4F2EC"
+fg_secondary = "#A8A49B"
+muted = "#5E5B52"
+accent = "#C86432"
+accent_bright = "#E07038"
+selection = "#35302A"
+selection_fg = "@ui.fg"
+cursor = "@ui.accent_bright"
+
+[status]
+success = "#B6C39A"
+warning = "#FF7800"
+error = "#EFA08D"
+info = "#A5BCC5"
+
+[ansi]
+normal = [
+  "#161616", "#EFA08D", "#B6C39A", "#FF7800",
+  "#A5BCC5", "#E18B61", "#A5BCC5", "#A8A49B",
+]
+bright = [
+  "#5E5B52", "#EFA08D", "#B6C39A", "#FF7800",
+  "#A5BCC5", "#E18B61", "#A5BCC5", "#F4F2EC",
+]
+
+[waybar]
+desktop_backdrop = "@ui.background"
+bar_bg = "@ui.surface"
+card_bg = "@ui.surface_raised"
+tray_bg = "@waybar.card_bg"
+fg = "@ui.fg"
+tooltip_bg = "@waybar.card_bg"
+tooltip_fg = "@waybar.fg"
+clock_accent = "#C86432"
+clock_date_fg = "#F4F2EC"
+
+[rofi]
+window_bg = "@ui.surface"
+surface = "@ui.surface_raised"
+fg = "@ui.fg"
+prompt_fg = "@ui.fg_secondary"
+placeholder_fg = "@rofi.prompt_fg"
+icon_fg = "#FFFFFF"
+accent = "@ui.accent"
+selection_bg = "@rofi.surface"
+selection_fg = "@rofi.fg"
+urgent = "@rofi.accent"
+
+[hyprland]
+active_border_start = "#E0DADC"
+active_border_end = "#F0D3DF"
+inactive_border = "#595959"
+shadow = "#1A1A1A"
+calendar_border = "#363636"
+
+[hyprlock]
+background = "#000000"
+input_bg = "#000000"
+input_border = "#FFFFFF"
+input_fg = "#FFFFFF"
+
+[mako]
+background = "@ui.surface"
+border = "@mako.background"
+fg = "@ui.fg"
+progress = "@ui.accent"
+
+[tmux]
+status_fg = "#8C857B"
+window_fg = "#BDB9AF"
+active_window_fg = "#EAE6DC"
+pane_border = "#26231E"
+accent = "@ui.accent_bright"
+on_accent = "@ui.background"
+command_bg = "@tmux.pane_border"
+command_fg = "@tmux.active_window_fg"
+
+[fastfetch]
+iris = "#C4A7E7"
+text = "#E0DEF4"
+foam = "#9CCFD8"
+muted = "#6E6A86"
+love = "#EB6F92"
+gold = "#F6C177"
+rose = "#EA9A97"
+pine = "#3E8FB0"
+subtle = "#908CAA"
