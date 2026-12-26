@@ -1,5 +1,5 @@
-# tmux loads themes directly from the repository.
-^/backup$
+# Exclude historical Starship configurations.
+^/\.config/starship/backup$
 
 # GNU Stow defaults, since a local ignore file replaces them.
 RCS
