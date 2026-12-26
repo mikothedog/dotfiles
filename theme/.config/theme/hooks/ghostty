@@ -7,7 +7,7 @@ executable=$(command -v ghostty) || exit 0
 directory=${XDG_CONFIG_HOME:-"$HOME/.config"}/ghostty
 config=$directory/config
 [[ ! -f $directory/config.ghostty ]] || config=$directory/config.ghostty
-[[ -r $config ]] && grep -Fxq "config-file = $1/ghostty/colors.conf" "$config" || exit 0
+[[ -r $config ]] && grep -Fxq -e "config-file = $1/ghostty/colors.conf" -e "config-file = ~/.local/state/theme/current/ghostty/colors.conf" "$config" || exit 0
 
 reply=$(busctl --user --auto-start=no call org.freedesktop.DBus /org/freedesktop/DBus \
     org.freedesktop.DBus GetConnectionUnixProcessID s com.mitchellh.ghostty 2>/dev/null) || exit 0

@@ -6,3 +6,6 @@ hl.monitor({
 	position = "auto",
 	scale = 2,
 })
+
+-- Fallback for other outputs.
+hl.monitor({ output = "", mode = "preferred", position = "auto", scale = "auto" })

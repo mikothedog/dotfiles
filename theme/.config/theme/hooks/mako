@@ -5,7 +5,7 @@ set -euo pipefail
 command -v busctl >/dev/null || exit 0
 executable=$(command -v mako) || exit 0
 config=${XDG_CONFIG_HOME:-"$HOME/.config"}/mako/config
-[[ -r $config ]] && grep -Fxq "include=$1/mako/colors.conf" "$config" || exit 0
+[[ -r $config ]] && grep -Fxq -e "include=$1/mako/colors.conf" -e "include=~/.local/state/theme/current/mako/colors.conf" "$config" || exit 0
 
 dbus=(busctl --user --auto-start=no call)
 daemon=(org.freedesktop.DBus /org/freedesktop/DBus org.freedesktop.DBus)
