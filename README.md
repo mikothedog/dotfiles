@@ -94,8 +94,10 @@ Generated files live under `~/.local/state/theme/current`. Ghostty, Mako and
 Rofi expect this default layout. Switching refreshes running Ghostty, Mako,
 Waybar, Hyprland, tmux and participating Neovim instances and updates the
 desktop color preference. Hyprlock, Rofi and Fastfetch read colors on launch.
-Yazi uses terminal colors and OpenCode uses its system theme. Their generated
-templates are optional. See [hook details](theme/.config/theme/hooks/README.md).
+Yazi reads the active palette on launch through its stowed `theme.toml` symlink.
+The link expects the default state layout and the checkout at `~/dotfiles`.
+An open Yazi can reload its theme with `app:theme` or by reopening it.
+OpenCode uses its system theme. See [hook details](theme/.config/theme/hooks/README.md).
 
 ## Update and troubleshoot
 

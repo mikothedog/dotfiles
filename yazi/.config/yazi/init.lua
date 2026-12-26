@@ -5,5 +5,5 @@ Status:children_add(function()
 	end
 	local out = f:read("*a")
 	f:close()
-	return ui.Span(out):fg("green")
+	return ui.Span(out):style(th.status.perm_type)
 end, 1500, Status.RIGHT)
