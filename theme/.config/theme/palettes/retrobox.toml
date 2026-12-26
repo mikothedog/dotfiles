@@ -1,0 +1,101 @@
+# Inspired by Retrobox Dark from ibrahim317/retrobox-theme.
+[meta]
+name = "retrobox"
+mode = "dark"
+
+[ui]
+background = "#1C1C1C"
+surface = "#262626"
+surface_raised = "#303030"
+border = "#504945"
+fg = "#EBDBB2"
+fg_secondary = "#BDAE93"
+muted = "#928374"
+accent = "#FABD2F"
+accent_bright = "#FFD572"
+selection = "#31565A"
+selection_fg = "@ui.fg"
+cursor = "@ui.accent"
+
+[status]
+success = "#B8BB26"
+warning = "@ui.accent"
+error = "#FB4934"
+info = "#83A598"
+
+[ansi]
+normal = [
+  "#282828", "#CC241D", "#98971A", "#D79921",
+  "#458588", "#B16286", "#689D6A", "#A89984",
+]
+bright = [
+  "#928374", "@status.error", "@status.success", "@status.warning",
+  "@status.info", "#D3869B", "#8EC07C", "@ui.fg",
+]
+
+[ghostty]
+cursor_text = "@ui.background"
+
+[waybar]
+desktop_backdrop = "@ui.background"
+bar_bg = "@ui.surface"
+card_bg = "@ui.surface_raised"
+tray_bg = "@waybar.card_bg"
+fg = "@ui.fg"
+tooltip_bg = "@waybar.card_bg"
+tooltip_fg = "@waybar.fg"
+clock_accent = "@ui.accent"
+clock_date_fg = "@ui.background"
+
+[rofi]
+window_bg = "@ui.background"
+surface = "@ui.surface"
+hover_bg = "@ui.selection"
+border = "@ui.border"
+fg = "@ui.fg"
+prompt_fg = "@ui.fg_secondary"
+placeholder_fg = "@ui.muted"
+accent = "@ui.accent"
+selection_bg = "@ui.selection"
+selection_fg = "@ui.selection_fg"
+urgent = "@status.error"
+
+[hyprland]
+active_border_start = "@ui.accent_bright"
+active_border_end = "@status.info"
+inactive_border = "@ui.border"
+shadow = "@ui.background"
+calendar_border = "@ui.border"
+
+[hyprlock]
+background = "@ui.background"
+input_bg = "@ui.surface"
+input_border = "@ui.accent"
+input_fg = "@ui.fg"
+
+[mako]
+background = "@ui.surface_raised"
+border = "@ui.accent"
+fg = "@ui.fg"
+progress = "@ui.selection"
+
+[tmux]
+status_fg = "@ui.muted"
+window_fg = "@ui.fg_secondary"
+active_window_fg = "@ui.fg"
+pane_border = "@ui.border"
+accent = "@ui.accent"
+on_accent = "@ui.background"
+command_bg = "@ui.surface"
+command_fg = "@tmux.active_window_fg"
+
+[fastfetch]
+iris = "@ansi.normal.5"
+text = "@ui.fg"
+foam = "@status.info"
+muted = "@ui.muted"
+love = "@status.error"
+gold = "@status.warning"
+rose = "@ansi.normal.5"
+pine = "@status.success"
+subtle = "@ui.fg_secondary"

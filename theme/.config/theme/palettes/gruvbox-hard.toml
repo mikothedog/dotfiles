@@ -1,0 +1,100 @@
+[meta]
+name = "gruvbox-hard"
+mode = "dark"
+
+[ui]
+background = "#141617"
+surface = "#1D2021"
+surface_raised = "#282828"
+border = "#3C3836"
+fg = "#DDC7A1"
+fg_secondary = "#BDAE93"
+muted = "#A89984"
+accent = "#E78A4E"
+accent_bright = "#D8A657"
+selection = "#504945"
+selection_fg = "@ui.fg"
+cursor = "@ui.accent"
+
+[status]
+success = "#A9B665"
+warning = "#D8A657"
+error = "#EA6962"
+info = "#7DAEA3"
+
+[ansi]
+normal = [
+  "#282828", "#EA6962", "#A9B665", "#D8A657",
+  "#83A598", "#D3869B", "#89B482", "#D4BE98",
+]
+bright = [
+  "#928374", "#FB7970", "#B8BB26", "#FABD2F",
+  "#8EC6C0", "#E8A1B4", "#8EC07C", "#FBF1C7",
+]
+
+[ghostty]
+cursor_text = "@ui.background"
+
+[waybar]
+desktop_backdrop = "@ui.background"
+bar_bg = "@ui.surface"
+card_bg = "@ui.surface_raised"
+tray_bg = "@waybar.card_bg"
+fg = "@ui.fg"
+tooltip_bg = "@waybar.card_bg"
+tooltip_fg = "@waybar.fg"
+clock_accent = "@ui.accent"
+clock_date_fg = "@ui.background"
+
+[rofi]
+window_bg = "@ui.background"
+surface = "@ui.surface"
+hover_bg = "@ui.selection"
+border = "@ui.border"
+fg = "@ui.fg"
+prompt_fg = "@ui.fg_secondary"
+placeholder_fg = "@ui.muted"
+accent = "@ui.accent"
+selection_bg = "@rofi.accent"
+selection_fg = "@ui.background"
+urgent = "@status.error"
+
+[hyprland]
+active_border_start = "@ui.accent_bright"
+active_border_end = "@ui.accent_bright"
+inactive_border = "@ui.border"
+shadow = "@ui.background"
+calendar_border = "@ui.border"
+
+[hyprlock]
+background = "@ui.background"
+input_bg = "@ui.surface"
+input_border = "@ui.accent"
+input_fg = "@ui.fg"
+
+[mako]
+background = "@ui.surface_raised"
+border = "@ui.accent"
+fg = "@ui.fg"
+progress = "@ui.selection"
+
+[tmux]
+status_fg = "@ui.muted"
+window_fg = "@ui.fg_secondary"
+active_window_fg = "@ui.fg"
+pane_border = "@ui.border"
+accent = "@ui.accent"
+on_accent = "@ui.background"
+command_bg = "@ui.surface"
+command_fg = "@tmux.active_window_fg"
+
+[fastfetch]
+iris = "@ansi.normal.5"
+text = "@ui.fg"
+foam = "@status.info"
+muted = "@ui.muted"
+love = "@status.error"
+gold = "@status.warning"
+rose = "@ui.accent"
+pine = "@status.success"
+subtle = "@ui.fg_secondary"

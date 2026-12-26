@@ -1,0 +1,87 @@
+[meta]
+name = "vesper"
+mode = "dark"
+
+[ui]
+background = "#101010"
+surface = "#161616"
+surface_raised = "#1C1C1C"
+border = "#282828"
+fg = "#FFFFFF"
+fg_secondary = "#A0A0A0"
+muted = "#707070"
+accent = "#FFC799"
+accent_bright = "#FFCFA8"
+selection = "#232323"
+selection_fg = "@ui.fg"
+cursor = "@ui.accent"
+
+[status]
+success = "#99FFE4"
+warning = "#FFC799"
+error = "#FF8080"
+info = "#A0A0A0"
+
+[ansi]
+normal = ["#282828", "#FF8080", "#99FFE4", "#FFC799", "#A0A0A0", "#FFC799", "#99FFE4", "#FFFFFF"]
+bright = ["#505050", "#FF8080", "#99FFE4", "#FFCFA8", "#A0A0A0", "#FFC799", "#99FFE4", "#FFFFFF"]
+
+[ghostty]
+cursor_text = "@ui.background"
+[waybar]
+desktop_backdrop = "@ui.background"
+bar_bg = "@ui.surface"
+card_bg = "@ui.surface_raised"
+tray_bg = "@waybar.card_bg"
+fg = "@ui.fg"
+tooltip_bg = "@waybar.card_bg"
+tooltip_fg = "@waybar.fg"
+clock_accent = "@ui.accent"
+clock_date_fg = "@ui.background"
+[rofi]
+window_bg = "@ui.background"
+surface = "@ui.surface"
+hover_bg = "@ui.selection"
+border = "@ui.border"
+fg = "@ui.fg"
+prompt_fg = "@ui.fg_secondary"
+placeholder_fg = "@ui.muted"
+accent = "@ui.accent"
+selection_bg = "@rofi.accent"
+selection_fg = "@ui.background"
+urgent = "@status.error"
+[hyprland]
+active_border_start = "@ui.accent"
+active_border_end = "@status.success"
+inactive_border = "@ui.border"
+shadow = "@ui.background"
+calendar_border = "@ui.border"
+[hyprlock]
+background = "@ui.background"
+input_bg = "@ui.surface"
+input_border = "@ui.accent"
+input_fg = "@ui.fg"
+[mako]
+background = "@ui.surface_raised"
+border = "@ui.accent"
+fg = "@ui.fg"
+progress = "@ui.selection"
+[tmux]
+status_fg = "@ui.muted"
+window_fg = "@ui.fg_secondary"
+active_window_fg = "@ui.fg"
+pane_border = "@ui.border"
+accent = "@ui.accent"
+on_accent = "@ui.background"
+command_bg = "@ui.surface"
+command_fg = "@tmux.active_window_fg"
+[fastfetch]
+iris = "@ansi.normal.5"
+text = "@ui.fg"
+foam = "@status.info"
+muted = "@ui.muted"
+love = "@status.error"
+gold = "@status.warning"
+rose = "@ui.accent_bright"
+pine = "@status.success"
+subtle = "@ui.fg_secondary"

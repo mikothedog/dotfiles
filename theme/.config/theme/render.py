@@ -11,11 +11,12 @@ import shutil
 import stat
 import subprocess
 import sys
+import tempfile
 import tomllib
 
 
 NAME = re.compile(r"[a-z0-9]+(?:-[a-z0-9]+)*")
-RESERVED = {"build", "check", "current", "help", "list", "reload", "toggle", "mode"}
+RESERVED = {"build", "check", "current", "delete", "help", "list", "reload", "toggle", "mode"}
 KEY = r"[a-zA-Z_][a-zA-Z_0-9]*(?:\.(?:[a-zA-Z_][a-zA-Z_0-9]*|[0-9]+))+"
 TOKEN = re.compile(
     r"{{\s*(" + KEY + r")\s*(?:\|\s*([a-z_]+)(?:\(([0-9.]+)\))?)?\s*}}"
@@ -579,6 +580,78 @@ def build(state, config):
     return active is not None and (active in changed or recovering), f"Built: {', '.join(rendered)}"
 
 
+def replace_source(path, data, mode):
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as stream:
+        temporary = Path(stream.name)
+        try:
+            os.fchmod(stream.fileno(), mode)
+            stream.write(data)
+            stream.flush()
+            os.fsync(stream.fileno())
+            os.replace(temporary, path)
+        finally:
+            temporary.unlink(missing_ok=True)
+
+
+def without_toggle(data, name):
+    expected = tomllib.loads(data.decode())
+    del expected["meta"]["toggle"]
+    # Preserve the rest of the source, including comments and color formatting.
+    for match in re.finditer(rb"""(?m)^[ \t]*(?:toggle|"toggle"|'toggle')[ \t]*=.*\n?""", data):
+        candidate = data[:match.start()] + data[match.end():]
+        try:
+            if tomllib.loads(candidate.decode()) == expected:
+                return candidate
+        except ValueError:
+            continue
+    raise ThemeError(f"Cannot edit toggle setting in {name}. Remove the pairing first")
+
+
+def delete(state, config, name):
+    safe_name(name)
+    recovering = recover(state)
+    inventory = state.inventory()
+    active = state.active(inventory)
+    require(active != name,
+            f"{name} is active. Select another palette first")
+    paths = {path.stem: path for path in source_files(config / "palettes", ".toml")}
+    require(name in paths or name in inventory, f"Unknown palette: {name}")
+    require(name in inventory or state.stat(state.fd, name) is None,
+            f"Unmanaged palette path: {name}")
+    require(paths.keys() - {name}, "Cannot delete the last palette")
+
+    # A surviving palette must no longer refer to the deleted toggle partner.
+    edits = []
+    for other, path in paths.items():
+        data = path.read_bytes()
+        mode = stat.S_IMODE(path.stat().st_mode)
+        if other == name:
+            edits.append((path, data, mode, None))
+            continue
+        metadata = tomllib.loads(data.decode()).get("meta", {})
+        if metadata.get("toggle") == name:
+            edits.append((path, data, mode, without_toggle(data, other)))
+
+    original_inventory = identity(state.stat(state.fd, INVENTORY))
+    applied = []
+    try:
+        for path, data, mode, replacement in edits:
+            if replacement is None:
+                path.unlink()
+            else:
+                replace_source(path, replacement, mode)
+            applied.append((path, data, mode))
+        reload, _ = build(state, config)
+    except (OSError, ValueError, KeyError, TypeError, ThemeError,
+            KeyboardInterrupt, subprocess.TimeoutExpired):
+        # Build recovery uses the inventory inode as its commit marker.
+        if identity(state.stat(state.fd, INVENTORY)) == original_inventory:
+            for path, data, mode in reversed(applied):
+                replace_source(path, data, mode)
+        raise
+    return reload or (recovering and active is not None), f"Deleted: {name}"
+
+
 def check(state, config):
     require(state.stat(state.fd, STAGE) is None, "Interrupted build. Run theme build")
     inventory = state.inventory()
@@ -598,9 +671,10 @@ def check(state, config):
 
 
 def main():
-    require(len(sys.argv) == 4 and sys.argv[1] in ("build", "check"),
-            "Run through theme build or theme check")
-    command, config, root = sys.argv[1:]
+    require(len(sys.argv) >= 4, "Run through the theme CLI")
+    command, config, root, *args = sys.argv[1:]
+    require((command in ("build", "check") and not args) or
+            (command == "delete" and len(args) == 1), "Run through the theme CLI")
     fd = os.open(root, DIRECTORY)
     try:
         state = State(fd)
@@ -609,11 +683,12 @@ def main():
         state.check_entry(info, "switch.lock", stat.S_ISREG, 0o600)
         state.check_open(9, info, "switch.lock")
         with open("/proc/self/fdinfo/9") as lock:
-            expected = "WRITE" if command == "build" else "READ"
+            expected = "READ" if command == "check" else "WRITE"
             require(any(re.match(r"lock:\s+\d+: FLOCK\s+ADVISORY\s+" + expected + r"\s", line)
                         for line in lock), "Missing inherited theme lock")
-        if command == "build":
-            reload, message = build(state, Path(config))
+        if command != "check":
+            reload, message = (delete(state, Path(config), args[0]) if args
+                               else build(state, Path(config)))
             print("reload" if reload else "quiet")
             print(message)
         else:

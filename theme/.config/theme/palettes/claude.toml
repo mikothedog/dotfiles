@@ -1,0 +1,100 @@
+[meta]
+name = "claude"
+mode = "dark"
+
+[ui]
+background = "#141413"
+surface = "#1F1E1D"
+surface_raised = "#292826"
+border = "#40403E"
+fg = "#FAF9F5"
+fg_secondary = "#EBDBBC"
+muted = "#91918D"
+accent = "#91918D"
+accent_bright = "#EBDBBC"
+selection = "#424240"
+selection_fg = "@ui.fg"
+cursor = "@ui.fg"
+
+[status]
+success = "#778D5E"
+warning = "#D4A27F"
+error = "#E27769"
+info = "#61AAF2"
+
+[ansi]
+normal = [
+  "#141413", "#BF4D43", "#778D5E", "#D4A27F",
+  "#61AAF2", "#CC785C", "#91918D", "#FAF9F5",
+]
+bright = [
+  "#91918D", "#E27769", "#A4BC87", "#EBDBBC",
+  "#91C8FF", "#8B89E2", "#C2C2BD", "#FFFFFF",
+]
+
+[ghostty]
+cursor_text = "@ui.background"
+
+[waybar]
+desktop_backdrop = "@ui.background"
+bar_bg = "@ui.surface"
+card_bg = "@ui.surface_raised"
+tray_bg = "@waybar.card_bg"
+fg = "@ui.fg"
+tooltip_bg = "@waybar.card_bg"
+tooltip_fg = "@waybar.fg"
+clock_accent = "@ui.accent"
+clock_date_fg = "@ui.background"
+
+[rofi]
+window_bg = "@ui.background"
+surface = "@ui.surface"
+hover_bg = "@ui.selection"
+border = "@ui.border"
+fg = "@ui.fg"
+prompt_fg = "@ui.fg_secondary"
+placeholder_fg = "@ui.muted"
+accent = "@ui.accent"
+selection_bg = "@rofi.accent"
+selection_fg = "@ui.background"
+urgent = "@status.error"
+
+[hyprland]
+active_border_start = "@ui.accent_bright"
+active_border_end = "@ansi.normal.5"
+inactive_border = "@ui.border"
+shadow = "#141413"
+calendar_border = "@ui.border"
+
+[hyprlock]
+background = "@ui.background"
+input_bg = "@ui.surface"
+input_border = "@ui.accent"
+input_fg = "@ui.fg"
+
+[mako]
+background = "@ui.surface_raised"
+border = "@ui.accent"
+fg = "@ui.fg"
+progress = "@ui.selection"
+
+[tmux]
+status_fg = "@ui.muted"
+window_fg = "@ui.fg_secondary"
+active_window_fg = "@ui.fg"
+pane_border = "@ui.border"
+accent = "@ui.accent"
+on_accent = "@ui.background"
+command_bg = "@ui.surface"
+command_fg = "@tmux.active_window_fg"
+
+[fastfetch]
+iris = "@ansi.bright.5"
+text = "@ui.fg"
+foam = "@status.info"
+muted = "@ui.muted"
+love = "@status.error"
+gold = "@status.warning"
+rose = "@ansi.normal.5"
+pine = "@status.success"
+subtle = "@ui.fg_secondary"
