@@ -1,21 +1,10 @@
-/* Light palette based on the Miko desktop colors. */
+@import "~/.local/state/theme/current/rofi/colors.rasi"
+
 * {
     font: "JetBrains Mono 20px";
-    bg-main: #F4F2EC;
-    bg-surface: #EAE6DC;
-    bg-hover: #E1DBD0;
-    border-col: #CFC9BC;
-
-    fg-main: #161616;
-    fg-muted: #5C5852;
-    fg-dim: #8A847A;
-
-    accent: #C86432;
-    accent-fg: #F4F2EC;
-    urgent: #B83A2D;
 
     background-color: transparent;
-    text-color: @fg-main;
+    text-color: @theme-fg;
     margin: 0px;
     padding: 0px;
     spacing: 0px;
@@ -24,9 +13,9 @@
 window {
     location: center;
     width: 480px;
-    background-color: @bg-main;
+    background-color: @theme-window-bg;
     border: 1px solid;
-    border-color: @border-col;
+    border-color: var(theme-border, @theme-window-bg);
     border-radius: 4px;
     padding: 5px;
 }
@@ -43,10 +32,10 @@ inputbar, element, message {
 
 inputbar {
     children: [ prompt, entry ];
-    background-color: @bg-surface;
+    background-color: @theme-surface;
     border: 1px solid;
-    border-color: @border-col;
-    text-color: @fg-main;
+    border-color: var(theme-border, @theme-window-bg);
+    text-color: @theme-fg;
 }
 
 prompt, entry, element-text, element-icon {
@@ -54,12 +43,12 @@ prompt, entry, element-text, element-icon {
 }
 
 prompt {
-    text-color: @fg-muted;
+    text-color: @theme-prompt-fg;
 }
 
 entry {
-    cursor-color: @accent;
-    placeholder-color: @fg-dim;
+    cursor-color: @theme-accent;
+    placeholder-color: @theme-placeholder-fg;
 }
 
 listview {
@@ -75,22 +64,22 @@ element {
 
 element normal.normal, element alternate.normal {
     background-color: transparent;
-    text-color: @fg-main;
+    text-color: @theme-fg;
 }
 
 element normal.active, element alternate.active {
-    background-color: @bg-surface;
-    text-color: @accent;
+    background-color: @theme-surface;
+    text-color: @theme-accent;
 }
 
 element selected.normal, element selected.active {
-    background-color: @accent;
-    text-color: @accent-fg;
+    background-color: @theme-selection-bg;
+    text-color: @theme-selection-fg;
 }
 
 element normal.urgent, element selected.urgent {
-    background-color: @urgent;
-    text-color: @accent-fg;
+    background-color: @theme-urgent;
+    text-color: @theme-selection-fg;
 }
 
 element-icon {

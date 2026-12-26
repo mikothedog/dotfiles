@@ -577,7 +577,6 @@ def check(state, config):
             raise ThemeError(f"{name}: stale output {differences[0]}. Run theme build")
         print(f"{name}: OK ({len(outputs) - 3} generated files)")
     print(f"Current: {active or 'none (initial selection pending)'}")
-    print("Live integrations: deferred to Phases 4–6")
 
 
 def main():

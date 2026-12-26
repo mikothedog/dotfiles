@@ -1,9 +1,11 @@
 """File and session-bus events for persistent Waybar helpers."""
 
+from pathlib import Path
+
 from gi.repository import Gio, GLib
 
 
-def watch_files(paths, refresh, *, minute=False, app=None):
+def watch_files(paths, refresh, *, minute=False, app=None, follow_link=None):
     loop = GLib.MainLoop()
     monitors = []
     pending = False
@@ -24,7 +26,9 @@ def watch_files(paths, refresh, *, minute=False, app=None):
             GLib.idle_add(update)
 
     def changed(monitor, file, other, event):
-        if any(f and f.get_path() in names for f in (file, other)):
+        link_target = str(follow_link.resolve()) if follow_link else None
+        if any(f and (f.get_path() in names or f.get_path() == link_target)
+               for f in (file, other)):
             schedule()
 
     def tick():
@@ -33,7 +37,10 @@ def watch_files(paths, refresh, *, minute=False, app=None):
         return False
 
     names = {str(path.resolve()) for path in paths}
-    for directory in {path.resolve().parent for path in paths}:
+    if follow_link:
+        # Watch the stable parent for both link replacement and palette exchange.
+        names.add(str(follow_link.parent.resolve() / follow_link.name))
+    for directory in {Path(name).parent for name in names}:
         monitor = Gio.File.new_for_path(str(directory)).monitor_directory(
             Gio.FileMonitorFlags.WATCH_MOVES, None)
         monitor.set_rate_limit(10)

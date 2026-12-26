@@ -7,8 +7,9 @@ each hook. A hook has five seconds to finish. Failures are reported individually
 
 Hooks should check that the application is already running and use its supported
 live refresh mechanism. Skip unavailable tools and unconfigured consumers.
-Keep Ghostty, Hyprland, Waybar, tmux, and Neovim IPC hooks for their integration
-phases, where the live reload mechanism and session ownership can be verified.
+Ghostty reloads through the session bus owner's SIGUSR2 handler. Waybar watches
+the empty `waybar-reload.css` import in the theme state directory for a
+stylesheet-only refresh. The first theme selection creates this file.
 The Neovim package listens for the `User ThemeReload` event.
 
 Templates are discovered recursively under `templates/` and rendered to the

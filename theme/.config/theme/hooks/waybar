@@ -1,0 +1,9 @@
+#!/usr/bin/env bash
+set -euo pipefail
+umask 077
+
+# Waybar can miss changes through the swapped current symlink. Closing this
+# stable, empty CSS import for writing triggers its stylesheet-only reload.
+file=${1%/current}/waybar-reload.css
+[[ ! -L $file && ( ! -e $file || ( -f $file && -O $file && ! -s $file ) ) ]]
+: >> "$file"

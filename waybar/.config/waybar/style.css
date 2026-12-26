@@ -1,2 +1,3 @@
-@import "style/dark.css";
+@import "~/.local/state/theme/current/waybar/colors.css";
+@import "~/.local/state/theme/waybar-reload.css";
 @import "style/base.css";

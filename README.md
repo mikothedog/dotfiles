@@ -21,3 +21,10 @@ stow -v -d "$PWD" -t "$HOME" "${packages[@]}"
 
 For one package use `stow -v -d "$PWD" -t "$HOME" waybar`.
 Always name packages explicitly to avoid creating package links in your home directory.
+
+Build and select the initial palette before launching Ghostty, Waybar, Rofi, or Mako.
+
+```bash
+~/.local/bin/theme build
+~/.local/bin/theme miko
+```

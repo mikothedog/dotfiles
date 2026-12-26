@@ -111,13 +111,15 @@ window#waybar > box {
 }
 
 tooltip {
-    background-color: @card_bg;
+    background-image: none;
+    background-color: @tooltip_bg;
     border: 1px solid @border_color;
     border-radius: 4px;
 }
 
 tooltip label {
-    color: @parchment;
+    color: @tooltip_fg;
+    font-weight: 500;
 }
 
 

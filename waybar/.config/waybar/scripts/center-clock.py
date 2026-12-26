@@ -12,8 +12,6 @@ import sys
 COMPACT = Path(__file__).with_name(".compact-clock")
 
 
-ACCENT = "#C86432"
-PARCHMENT = "#F4F2EC"
 WEEKDAYS = ("MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN")
 MONTHS = ("JAN", "FEB", "MAR", "APR", "MAY", "JUN",
           "JUL", "AUG", "SEP", "OCT", "NOV", "DEC")
@@ -26,8 +24,7 @@ def format_clock(now):
     if COMPACT.exists():
         return f"<b>{now:%H:%M}</b>"
     day = f"{WEEKDAYS[now.weekday()]} {now.day:02d} {MONTHS[now.month - 1]}"
-    separator = f' <span foreground="{ACCENT}">·</span> '
-    return separator.join((f"<b>{now:%H:%M}</b>", day, f"WEEK {now.isocalendar().week:02d}"))
+    return " · ".join((f"<b>{now:%H:%M}</b>", day, f"WEEK {now.isocalendar().week:02d}"))
 
 
 def month_grid(today):
@@ -40,9 +37,7 @@ def month_grid(today):
         for day in week:
             cell = f"{day:2d}" if day else "  "
             if day == today.day:
-                cell = (
-                    f'<span foreground="{PARCHMENT}" background="{ACCENT}"><b>{cell}</b></span>'
-                )
+                cell = f"<b>{cell}</b>"
             cells.append(cell)
         lines.append(" ".join(cells))
     return "\n".join(lines)
@@ -146,6 +141,6 @@ def main():
 if __name__ == "__main__":
     if sys.argv[1:] == ["watch"]:
         from watch import watch_files
-        watch_files([COMPACT, COMPACT.parent.parent / "style.css"], main, minute=True)
+        watch_files([COMPACT], main, minute=True)
     else:
         main()

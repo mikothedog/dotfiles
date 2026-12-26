@@ -1,14 +1,10 @@
-/* Matches Waybar's style/dark.css and style/base.css. */
+@import "~/.local/state/theme/current/rofi/colors.rasi"
+
 * {
     font: "JetBrains Mono 20px";
-    bar-bg: #1A1A1A;
-    module-bg: #222222;
-    accent: #C86432;
-    parchment: #F4F2EC;
-    sand: #A8A49B;
 
     background-color: transparent;
-    text-color: @parchment;
+    text-color: @theme-fg;
     margin: 0px;
     padding: 0px;
     spacing: 0px;
@@ -17,7 +13,7 @@
 window {
     location: center;
     width: 480px;
-    background-color: @bar-bg;
+    background-color: @theme-window-bg;
     border-radius: 4px;
     padding: 5px;
 }
@@ -41,12 +37,12 @@ prompt, entry, element-text, element-icon {
 }
 
 prompt {
-    text-color: @sand;
+    text-color: @theme-prompt-fg;
 }
 
 entry {
-    cursor-color: @accent;
-    placeholder-color: @sand;
+    cursor-color: @theme-accent;
+    placeholder-color: @theme-placeholder-fg;
 }
 
 listview {
@@ -61,16 +57,17 @@ element {
 }
 
 element normal urgent, element alternate urgent, element selected urgent {
-    text-color: @accent;
+    text-color: @theme-urgent;
 }
 
 element selected {
-    background-color: @module-bg;
+    background-color: @theme-selection-bg;
+    text-color: @theme-selection-fg;
 }
 
 element-icon {
     size: 20px;
-    text-color: #FFFFFF;
+    text-color: var(theme-icon-fg, inherit);
 }
 
 element-text {

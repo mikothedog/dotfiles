@@ -1,0 +1,17 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+[[ -n ${DBUS_SESSION_BUS_ADDRESS:-} ]] || exit 0
+command -v busctl >/dev/null || exit 0
+executable=$(command -v ghostty) || exit 0
+directory=${XDG_CONFIG_HOME:-"$HOME/.config"}/ghostty
+config=$directory/config
+[[ ! -f $directory/config.ghostty ]] || config=$directory/config.ghostty
+[[ -r $config ]] && grep -Fxq "config-file = $1/ghostty/colors.conf" "$config" || exit 0
+
+reply=$(busctl --user --auto-start=no call org.freedesktop.DBus /org/freedesktop/DBus \
+    org.freedesktop.DBus GetConnectionUnixProcessID s com.mitchellh.ghostty 2>/dev/null) || exit 0
+[[ $reply =~ ^u\ ([0-9]+)$ ]] || exit 0
+pid=${BASH_REMATCH[1]}
+[[ -O /proc/$pid && /proc/$pid/exe -ef $executable ]] || exit 0
+/usr/bin/kill --require-handler --signal USR2 "$pid"

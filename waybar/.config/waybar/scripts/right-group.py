@@ -2,19 +2,16 @@
 
 from html import escape
 from contextlib import closing
-from fcntl import flock, LOCK_EX
 import heapq
 import json
 import os
 from pathlib import Path
-import re
 import sqlite3
 import sys
 import time
-from tempfile import NamedTemporaryFile
 
 
-CONFIG_DIR = Path(__file__).resolve().parent
+THEME = Path(os.getenv("XDG_STATE_HOME") or Path.home() / ".local/state") / "theme/current"
 POWER_SUPPLIES = Path("/sys/class/power_supply")
 CALENDAR_ICON = "󰸗"  # calendar-month
 TASK_ICON = "󰉹"  # format-list-bulleted
@@ -127,58 +124,28 @@ def task_tooltip():
     return "\n".join(lines) if rows else "No open tasks"
 
 
-def replace_config(path, contents):
-    mode = path.stat().st_mode
-    with NamedTemporaryFile("w", dir=path.parent, delete=False) as tmp:
-        staged = Path(tmp.name)
-        try:
-            tmp.write(contents)
-            os.fchmod(tmp.fileno(), mode)
-            tmp.close()
-            staged.replace(path)
-        finally:
-            staged.unlink(missing_ok=True)
-
-
-def set_rofi_theme(light):
-    config_home = Path(os.getenv("XDG_CONFIG_HOME") or Path.home() / ".config")
-    config = (config_home / "rofi/config.rasi").resolve()
+def night_mode():
     try:
-        contents = config.read_text()
-    except FileNotFoundError:
-        return
-
-    theme = "miko-light" if light else "miko"
-    updated, count = re.subn(r'(^[ \t]*@theme[ \t]+"(?:[^"\n]*/)?)miko(?:-light)?(\.rasi")',
-                             rf'\g<1>{theme}\2', contents, flags=re.MULTILINE)
-    if not count:
-        theme_file = config.parent / "themes" / f"{theme}.rasi"
-        updated = f'{contents.rstrip()}\n\n@theme "{theme_file}"\n'
-    if updated != contents:
-        replace_config(config, updated)
-
-
-def night_mode(toggle=False):
-    style = CONFIG_DIR.parent / "style.css"
-    if toggle:
-        lock = os.open(style.parent, os.O_RDONLY | os.O_DIRECTORY)
-        try:
-            flock(lock, LOCK_EX)
-            light = 'light.css' not in style.read_text()
-            theme = "light" if light else "dark"
-            set_rofi_theme(light)
-            replace_config(style, f'@import "style/{theme}.css";\n@import "style/base.css";\n')
-        finally:
-            os.close(lock)
+        mode = (THEME / "mode").read_text().strip()
+    except OSError:
+        mode = ""
+    if mode == "light":
+        emit(MOON_ICON, "Switch to dark mode")
+    elif mode == "dark":
+        emit(SUN_ICON, "Switch to light mode")
     else:
-        light = 'light.css' in style.read_text()
-        emit(MOON_ICON if light else SUN_ICON, "Switch to dark mode" if light else "Switch to light mode")
+        emit(SUN_ICON, "No active theme", "unavailable")
+
+
+def toggle_night_mode():
+    theme = Path.home() / ".local/bin/theme"
+    os.execl(theme, str(theme), "toggle")
 
 
 def watch_button(action):
     from watch import watch_files
     if action == "night-mode":
-        watch_files([CONFIG_DIR.parent / "style.css"], night_mode)
+        watch_files([], night_mode, follow_link=THEME)
     else:
         running = False
 
@@ -201,7 +168,7 @@ if __name__ == "__main__":
     actions = {
         "toggle-mikotask": toggle_mikotask,
         "memory": memory, "battery": battery,
-        "night-mode": night_mode, "toggle-night-mode": lambda: night_mode(toggle=True),
+        "night-mode": night_mode, "toggle-night-mode": toggle_night_mode,
     }
     try:
         action = sys.argv[1]
