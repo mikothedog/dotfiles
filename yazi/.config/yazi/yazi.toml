@@ -16,6 +16,7 @@ max_height = 3000
 [open]
 prepend_rules = [
 	{ url = "*.pdf", use = "open" },
+	{ url = "*.html", use = "open" },
 	{ url = "*.png", use = "open" },
 	{ url = "*.jpg", use = "open" },
 	{ url = "*.gif", use = "open" },
