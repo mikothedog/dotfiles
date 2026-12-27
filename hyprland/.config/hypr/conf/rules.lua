@@ -5,7 +5,7 @@ local colors = require("conf/theme")
 hl.window_rule({
 	name = "miko-drawers",
 	match = {
-		class = "^(local[.]mikocal[.]app|mikocodex|mikotask|local[.]mikotask[.]app)$",
+		class = "^(local[.]mikocal[.]app|mikocodex|mikotask|local[.]mikotask[.]app|zen-ai)$",
 	},
 	float = true,
 	size = { "monitor_w*0.42", "monitor_h*0.6" },
@@ -89,14 +89,6 @@ hl.window_rule({
 	rounding_power = 1.75,
 	float = true,
 	center = true,
-})
-hl.window_rule({
-	name = "zen-ai-empty-workspace",
-	match = {
-		class = "zen-ai",
-		title = "zen-ai",
-	},
-	workspace = "empty",
 })
 
 -- Workspace Rules
