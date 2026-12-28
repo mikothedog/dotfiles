@@ -46,8 +46,9 @@ hl.window_rule({
 		initial_title = "Yazi",
 	},
 	float = true,
-	size = { "monitor_w*0.6", "monitor_h*0.6" },
-	center = true,
+	size = { "monitor_w*0.42", "monitor_h*0.6" },
+	move = { "(monitor_w-window_w)*0.5", "30" },
+	border_size = 0,
 	rounding = 10,
 	rounding_power = 1.75,
 })

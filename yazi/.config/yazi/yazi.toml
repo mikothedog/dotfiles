@@ -1,3 +1,6 @@
+[mgr]
+ratio = [17, 37, 30]
+
 [opener]
 gif = [
 	{ run = 'nsxiv -a %s', orphan = true, desc = "Play GIF", for = "linux" },
