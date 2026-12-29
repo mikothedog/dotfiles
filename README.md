@@ -101,10 +101,12 @@ to change the layout.
 
 The launchers look for `mikocal`, `mikotask` and `mikocodex` on `PATH`, then in
 `~/dev/projects/rust/<name>/target/release/`. MikoCodex also uses the `codex` CLI.
+While a local Codex turn is running, a spinning avatar replaces `CX` next to
+the remaining quota. Click the module to toggle the MikoCodex drawer.
 Click the clock to toggle its compact display.
 
 Waybar reads `config.jsonc` and uses helpers in `scripts/`. The build compiles
-both native modules, writes their absolute paths and links the current theme.
+the native modules, writes their absolute paths and links the current theme.
 Rebuild after moving the checkout or editing native code. Press **Super+Shift+R**
 to restart Waybar.
 

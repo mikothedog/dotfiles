@@ -33,7 +33,7 @@ window#waybar > box {
 #cpu,
 #custom-memory,
 #pulseaudio,
-#custom-mikocodex {
+#mikocodex {
     background-color: @card_bg;
     color: @parchment;
     border: none;
@@ -60,7 +60,7 @@ window#waybar > box {
     margin-right: 0;
 }
 
-#custom-mikocodex.active,
+#mikocodex.active,
 #workspaces button.active {
     color: @accent;
 }
@@ -99,8 +99,8 @@ window#waybar > box {
 }
 
 #pulseaudio.muted,
-#custom-mikocodex.stale,
-#custom-mikocodex.unavailable {
+#mikocodex.stale,
+#mikocodex.unavailable {
     color: @sand;
 }
 
@@ -131,6 +131,7 @@ tooltip, tooltip * {
     padding: 0 5px;
 }
 
+#mikocodex image,
 #avatar image,
 #tray image {
     -gtk-icon-shadow: none;

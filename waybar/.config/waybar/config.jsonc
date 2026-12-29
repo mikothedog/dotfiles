@@ -13,7 +13,7 @@
   ],
   "modules-right": [
     "tray",
-    "custom/mikocodex",
+    "cffi/mikocodex",
     "cpu",
     "custom/memory",
     "pulseaudio",
@@ -110,11 +110,7 @@
     "icon-size": 16,
     "spacing": 4
   },
-  "custom/mikocodex": {
-    "exec": "exec python3 \"$HOME/.config/waybar/scripts/mikocodex.py\"",
-    "return-type": "json",
-    "restart-interval": 10,
-    "exec-on-event": false,
+  "cffi/mikocodex": {
     "on-click": "exec \"$HOME/.config/waybar/scripts/mikocodex-toggle.sh\""
   },
   "reload_style_on_change": true,

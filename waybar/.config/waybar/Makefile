@@ -1,11 +1,13 @@
-all: theme.css scripts/avatar.so scripts/active-window.so scripts/active-window.json
+all: theme.css scripts/avatar.so scripts/mikocodex.so scripts/active-window.so scripts/active-window.json
+
+scripts/avatar.so scripts/mikocodex.so: scripts/avatar-image.h
 
 scripts/%.so: scripts/%.c scripts/waybar-cffi.h
 	$(CC) -std=c11 -Wall -Wextra -fPIC -shared -Wl,-z,defs -o $@ $< \
 	    $(shell pkg-config --cflags --libs gtk+-3.0 gio-unix-2.0 json-glib-1.0)
 
 scripts/active-window.json: Makefile
-	printf '{"cffi/avatar":{"module_path":"%s/scripts/avatar.so"},"cffi/active-window":{"module_path":"%s/scripts/active-window.so"}}\n' "$(CURDIR)" "$(CURDIR)" > $@
+	printf '{"cffi/mikocodex":{"module_path":"%s/scripts/mikocodex.so"},"cffi/avatar":{"module_path":"%s/scripts/avatar.so"},"cffi/active-window":{"module_path":"%s/scripts/active-window.so"}}\n' "$(CURDIR)" "$(CURDIR)" "$(CURDIR)" > $@
 
 .PHONY: theme.css
 theme.css:
