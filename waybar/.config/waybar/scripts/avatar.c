@@ -48,6 +48,42 @@ static void launch(GtkMenuItem *item, gpointer action)
         g_warning("Waybar avatar: %s", error->message);
 }
 
+typedef struct {
+    GtkWidget *button;
+    GDBusConnection *bus;
+    guint subscription;
+} Avatar;
+
+static void toggle_menu(GDBusConnection *bus, const char *sender, const char *path,
+                        const char *interface, const char *signal, GVariant *args, gpointer data)
+{
+    (void)bus;
+    (void)sender;
+    (void)path;
+    (void)interface;
+    (void)signal;
+    (void)args;
+    GtkWidget *button = GTK_WIDGET(data);
+    GtkMenu *menu = gtk_menu_button_get_popup(GTK_MENU_BUTTON(button));
+    if (gtk_widget_get_mapped(GTK_WIDGET(menu))) {
+        gtk_menu_popdown(menu);
+        return;
+    }
+    if (!gtk_widget_get_mapped(button))
+        return;
+
+    // Hyprland consumes the shortcut, so supply GTK with a keyboard trigger.
+    GdkSeat *seat = gdk_display_get_default_seat(gtk_widget_get_display(button));
+    GdkEvent *event = gdk_event_new(GDK_KEY_PRESS);
+    event->key.window = g_object_ref(gtk_widget_get_window(button));
+    event->key.keyval = GDK_KEY_o;
+    gdk_event_set_device(event, gdk_seat_get_keyboard(seat));
+    gtk_menu_popup_at_widget(menu, button, GDK_GRAVITY_SOUTH_EAST,
+                             GDK_GRAVITY_NORTH_EAST, event);
+    gdk_event_free(event);
+    gtk_menu_shell_select_first(GTK_MENU_SHELL(menu), TRUE);
+}
+
 void *wbcffi_init(const wbcffi_init_info *info, const wbcffi_config_entry *config, size_t config_len)
 {
     (void)config;
@@ -74,11 +110,27 @@ void *wbcffi_init(const wbcffi_init_info *info, const wbcffi_config_entry *confi
     gtk_menu_button_set_popup(GTK_MENU_BUTTON(button), menu);
     gtk_container_add(info->get_root_widget(info->obj), button);
     gtk_widget_show_all(button);
-    return g_object_ref(button);
+    Avatar *avatar = g_new0(Avatar, 1);
+    avatar->button = g_object_ref(button);
+    g_autoptr(GError) error = NULL;
+    avatar->bus = g_bus_get_sync(G_BUS_TYPE_SESSION, NULL, &error);
+    if (avatar->bus)
+        avatar->subscription = g_dbus_connection_signal_subscribe(
+            avatar->bus, NULL, "local.waybar.Avatar", "Toggle", "/local/waybar/Avatar",
+            NULL, G_DBUS_SIGNAL_FLAGS_NONE, toggle_menu, button, NULL);
+    else
+        g_warning("Waybar avatar shortcut: %s", error->message);
+    return avatar;
 }
 
 void wbcffi_deinit(void *instance)
 {
-    gtk_widget_destroy(GTK_WIDGET(instance));
-    g_object_unref(instance);
+    Avatar *avatar = instance;
+    if (avatar->bus) {
+        g_dbus_connection_signal_unsubscribe(avatar->bus, avatar->subscription);
+        g_object_unref(avatar->bus);
+    }
+    gtk_widget_destroy(avatar->button);
+    g_object_unref(avatar->button);
+    g_free(avatar);
 }

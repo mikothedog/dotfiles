@@ -37,6 +37,7 @@ hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + CTRL + SHIFT + M", hl.dsp.exec_cmd("hyprctl dispatch exit"))
 
 -- Utilities
+hl.bind(mainMod .. " + O", hl.dsp.exec_cmd("gdbus emit --session --object-path /local/waybar/Avatar --signal local.waybar.Avatar.Toggle"))
 hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(zenAI))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/random-wallpaper.sh"))
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("~/.config/waybar/scripts/mikocal-toggle.sh"))

@@ -34,9 +34,6 @@ window#waybar > box {
 #custom-memory,
 #pulseaudio,
 #custom-battery,
-#custom-clock-icon,
-#custom-mikotask,
-#custom-theme,
 #custom-mikocodex {
     background-color: @card_bg;
     color: @parchment;
@@ -64,9 +61,7 @@ window#waybar > box {
     margin-right: 0;
 }
 
-#custom-clock-icon.active,
 #custom-mikocodex.active,
-#custom-mikotask.active,
 #workspaces button.active {
     color: @accent;
 }

@@ -22,7 +22,7 @@ at `~/dotfiles` for the tmux layout and reload hooks.
 | starship | Prompt layout and fallback colors |
 | theme | Palette sources, renderer, reload hooks, CLI and Neovim site plugin |
 | tmux | Terminal multiplexer configuration and status layout |
-| waybar | Panel, native active-window module and Python helpers |
+| waybar | Panel, native active-window and avatar modules and Python helpers |
 | yazi | File manager settings, keymaps and plugin manifest |
 | zsh | Environment, PATH and interactive shell |
 

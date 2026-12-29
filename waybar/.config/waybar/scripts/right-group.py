@@ -1,12 +1,10 @@
 """Provide memory, battery and system-control modules for Waybar."""
 
 from html import escape
-from contextlib import closing
 import heapq
 import json
 import os
 from pathlib import Path
-import sqlite3
 import shutil
 import subprocess
 import sys
@@ -15,11 +13,7 @@ import time
 
 THEME = Path(os.getenv("XDG_STATE_HOME") or Path.home() / ".local/state") / "theme/current"
 POWER_SUPPLIES = Path("/sys/class/power_supply")
-CALENDAR_ICON = "󰸗"  # calendar-month
-TASK_ICON = "󰉹"  # format-list-bulleted
-TASK_DB = Path(os.getenv("XDG_DATA_HOME") or Path.home() / ".local/share") / "mikotask/tasks.db"
 TASK_BUS = "local.mikotask.app"
-THEME_ICON = "󰏘"  # palette
 THEME_CLI = Path.home() / ".local/bin/theme"
 
 
@@ -113,28 +107,6 @@ def toggle_mikotask():
         launch("mikotask")
 
 
-def task_tooltip():
-    try:
-        with closing(sqlite3.connect(TASK_DB.as_uri() + "?mode=ro", uri=True, timeout=0.2)) as db:
-            rows = db.execute("""
-                SELECT t.title, t.due_date FROM tasks t
-                JOIN tasklists l ON l.id = t.list_id
-                WHERE t.status = 'needsAction' AND NOT t.hidden AND NOT t.deleted AND NOT l.deleted
-                ORDER BY t.due_date IS NULL, t.due_date, t.id DESC LIMIT 6
-            """).fetchall()
-    except sqlite3.Error:
-        return "Tasks unavailable"
-    lines = ["<b>Open tasks</b>"]
-    for title, due in rows[:5]:
-        label = " ".join(title.split()) or "Untitled"
-        if len(label) > 60:
-            label = label[:59] + "…"
-        lines.append("• " + escape(label) + (" · " + escape(due[:10]) if due else ""))
-    if len(rows) > 5:
-        lines.append("…")
-    return "\n".join(lines) if rows else "No open tasks"
-
-
 def active_theme():
     try:
         return THEME.readlink().name
@@ -142,12 +114,7 @@ def active_theme():
         return ""
 
 
-def show_theme():
-    name = escape(active_theme()) or "None"
-    emit(THEME_ICON, f"Theme: <b>{name}</b>\nLeft click: Next theme\nRight click: Choose theme")
-
-
-def switch_theme(pick=False):
+def pick_theme():
     listing = subprocess.check_output([THEME_CLI, "list"], text=True)
     names = [line.removesuffix(" (active)") for line in listing.splitlines()
              if " " not in line or line.endswith(" (active)")]
@@ -156,46 +123,20 @@ def switch_theme(pick=False):
         return
     active = active_theme()
     index = names.index(active) if active in names else -1
-    if pick:
-        result = subprocess.run(
-            ["rofi", "-dmenu", "-p", "Theme", "-no-custom", "-selected-row", str(max(index, 0))],
-            input="\n".join(names) + "\n", text=True, stdout=subprocess.PIPE)
-        name = result.stdout.strip()
-        if result.returncode or name not in names:
-            return
-    else:
-        name = names[(index + 1) % len(names)]
+    result = subprocess.run(
+        ["rofi", "-dmenu", "-p", "Theme", "-no-custom", "-selected-row", str(max(index, 0))],
+        input="\n".join(names) + "\n", text=True, stdout=subprocess.PIPE)
+    name = result.stdout.strip()
+    if result.returncode or name not in names:
+        return
     os.execl(THEME_CLI, str(THEME_CLI), name)
-
-
-def watch_button(action):
-    from watch import watch_files
-    if action == "theme":
-        watch_files([], show_theme, follow_link=THEME)
-    else:
-        running = False
-
-        def set_running(value):
-            nonlocal running
-            running = value
-
-        tasks = action == "mikotask"
-        paths = [TASK_DB, Path(str(TASK_DB) + "-wal")] if tasks else []
-
-        def refresh():
-            emit(TASK_ICON if tasks else CALENDAR_ICON,
-                 task_tooltip() if tasks else "Calendar",
-                 "active" if running else "inactive")
-
-        watch_files(paths, refresh, app=(TASK_BUS if tasks else "local.mikocal.app", set_running))
 
 
 if __name__ == "__main__":
     actions = {
         "toggle-mikotask": toggle_mikotask,
         "memory": memory, "battery": battery,
-        "theme": show_theme, "next-theme": switch_theme,
-        "pick-theme": lambda: switch_theme(pick=True),
+        "pick-theme": pick_theme,
     }
     try:
         action = sys.argv[1]
@@ -203,8 +144,6 @@ if __name__ == "__main__":
             while True:
                 memory()
                 time.sleep(5)
-        elif sys.argv[2:] == ["watch"]:
-            watch_button(action)
         else:
             actions[action]()
     except BrokenPipeError:

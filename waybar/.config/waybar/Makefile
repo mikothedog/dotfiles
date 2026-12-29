@@ -10,9 +10,3 @@ scripts/active-window.json: Makefile
 .PHONY: theme.css
 theme.css:
 	ln -sfn "$${XDG_STATE_HOME:-$$HOME/.local/state}/theme/current/waybar/colors.css" $@
-
-.PHONY: preview
-preview: all
-	@set -eu; config=$$(mktemp); trap 'rm -f "$$config"' EXIT; \
-	sed -e '/^    "tray",/d' -e 's|~/.config/waybar/scripts/active-window.json|$(CURDIR)/scripts/active-window.json|' config.jsonc > "$$config"; \
-	waybar -c "$$config" -s "$(CURDIR)/style.css"
