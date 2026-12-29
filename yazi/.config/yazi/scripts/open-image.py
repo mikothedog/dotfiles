@@ -55,7 +55,20 @@ def main():
             StopIteration, ZeroDivisionError):
         # Keep the viewer usable outside Hyprland or with an unknown format.
         pass
-    os.execvp("nsxiv", args + paths)
+    # nsxiv needs XWayland even when the terminal runs on native Wayland.
+    if not os.environ.get("WAYLAND_DISPLAY"):
+        os.execvp("nsxiv", args + paths)
+
+    result = subprocess.run(args + paths, stderr=subprocess.PIPE)
+    if b"Error opening X display" not in result.stderr:
+        sys.stderr.buffer.write(result.stderr)
+        sys.exit(result.returncode)
+
+    os.execvp("mpv", [
+        "mpv", "--gpu-context=wayland", "--no-border", "--no-audio",
+        "--autofit-smaller=33%x33%", "--autofit-larger=90%x90%",
+        "--image-display-duration=inf", "--loop-file=inf", "--", *paths,
+    ])
 
 
 if __name__ == "__main__":
