@@ -16,7 +16,7 @@
     "custom/mikocodex",
     "cpu",
     "custom/memory",
-    "wireplumber",
+    "pulseaudio",
     "custom/network",
     "custom/clock-icon",
     "custom/mikotask",
@@ -61,6 +61,8 @@
     "on-click-right": "exec python3 \"$HOME/.config/waybar/scripts/network.py\" toggle-wifi"
   },
   "cpu": {
+    "format-alt-click": "click-right",
+    "format-alt": "<span size='91%'>CPU {usage}%\n{icon}</span>",
     "interval": 4,
     "format": "CPU {usage}% {icon}",
     "format-icons": [
@@ -76,28 +78,34 @@
     "on-click": "exec ghostty +new-window -e btop"
   },
   "custom/memory": {
+    "format-alt-click": "click-right",
+    "format-alt": "<span size='91%'>{alt}</span>",
     "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" memory watch",
     "return-type": "json",
     "exec-on-event": false,
     "on-click": "exec ghostty +new-window -e btop",
     "restart-interval": 2
   },
-  "wireplumber": {
+  "pulseaudio": {
+    "format-alt-click": "click-right",
+    "format-alt": "<span size='91%'>VOL {volume}%\n{icon}</span>",
     "format": "VOL {volume}% {icon}",
     "format-muted": "VOL MUTED [\u00b7\u00b7\u00b7\u00b7\u00b7]",
-    "format-icons": [
-      "[\u00b7\u00b7\u00b7\u00b7\u00b7]",
-      "[\u2022\u00b7\u00b7\u00b7\u00b7]",
-      "[\u2022\u2022\u00b7\u00b7\u00b7]",
-      "[\u2022\u2022\u2022\u00b7\u00b7]",
-      "[\u2022\u2022\u2022\u2022\u00b7]",
-      "[\u2022\u2022\u2022\u2022\u2022]"
-    ],
-    "tooltip-format": "{node_name}",
-    "on-click": "exec wpctl set-mute @DEFAULT_AUDIO_SINK@ toggle",
+    "format-icons": {
+      "default-muted": "MUTED",
+      "default": [
+        "[·····]",
+        "[•····]",
+        "[••···]",
+        "[•••··]",
+        "[••••·]",
+        "[•••••]"
+      ]
+    },
+    "tooltip-format": "{desc}",
+    "on-click": "exec pavucontrol",
     "on-scroll-up": "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+",
-    "on-scroll-down": "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-",
-    "on-click-right": "exec pavucontrol"
+    "on-scroll-down": "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"
   },
   "custom/battery": {
     "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" battery",

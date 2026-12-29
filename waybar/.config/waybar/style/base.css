@@ -32,7 +32,7 @@ window#waybar > box {
 #custom-network,
 #cpu,
 #custom-memory,
-#wireplumber,
+#pulseaudio,
 #custom-battery,
 #custom-clock-icon,
 #custom-mikotask,
@@ -104,7 +104,7 @@ window#waybar > box {
     color: @accent;
 }
 
-#wireplumber.muted,
+#pulseaudio.muted,
 #custom-mikocodex.stale,
 #custom-mikocodex.unavailable {
     color: @sand;

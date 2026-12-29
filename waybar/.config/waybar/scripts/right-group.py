@@ -23,8 +23,11 @@ THEME_ICON = "󰏘"  # palette
 THEME_CLI = Path.home() / ".local/bin/theme"
 
 
-def emit(text, tooltip="", state=""):
-    print(json.dumps({"text": text, "tooltip": tooltip, "class": state}), flush=True)
+def emit(text, tooltip="", state="", *, alt=None):
+    payload = {"text": text, "tooltip": tooltip, "class": state}
+    if alt is not None:
+        payload["alt"] = alt
+    print(json.dumps(payload), flush=True)
 
 
 def gib(kib, compact=False):
@@ -42,14 +45,17 @@ def memory():
         total = fields["MemTotal"]
         used = total - fields["MemAvailable"]
     except (OSError, KeyError, ValueError, IndexError):
-        emit("MEM —", "Memory information unavailable", "unavailable")
+        emit("MEM —", "Memory information unavailable", "unavailable", alt="MEM —")
         return
     consumers = []
     for kib, name in heapq.nlargest(3, resident_processes()):
         size = gib(kib) if kib >= 1024**2 else f"{kib / 1024:.1f} MiB"
         consumers.append(f"{escape(name)} · {size}")
     tooltip = "Largest resident memory consumers\n" + "\n".join(consumers)
-    emit(f"MEM {gib(used)} / {gib(total, compact=True)}", tooltip)
+    used_label = gib(used)
+    total_label = gib(total, compact=True)
+    emit(f"MEM {used_label} / {total_label}", tooltip,
+         alt=f"MEM {used / total:.0%}\n{used_label}/{total_label}")
 
 
 def resident_processes():
