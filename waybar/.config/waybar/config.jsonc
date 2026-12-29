@@ -60,9 +60,9 @@
   },
   "cpu": {
     "format-alt-click": "click-right",
-    "format-alt": "<span size='91%'>CPU {usage}%\n{icon}</span>",
+    "format": "<span size='91%'>CPU {usage}%\n{icon}</span>",
+    "format-alt": "CPU {usage}% {icon}",
     "interval": 4,
-    "format": "CPU {usage}% {icon}",
     "format-icons": [
       "[.......]",
       "[|......]",
@@ -77,7 +77,8 @@
   },
   "custom/memory": {
     "format-alt-click": "click-right",
-    "format-alt": "<span size='91%'>{alt}</span>",
+    "format": "<span size='91%'>{alt}</span>",
+    "format-alt": "{text}",
     "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" memory watch",
     "return-type": "json",
     "exec-on-event": false,
@@ -86,9 +87,9 @@
   },
   "pulseaudio": {
     "format-alt-click": "click-right",
-    "format-alt": "<span size='91%'>VOL {volume}%\n{icon}</span>",
-    "format": "VOL {volume}% {icon}",
-    "format-muted": "VOL MUTED [\u00b7\u00b7\u00b7\u00b7\u00b7]",
+    "format": "<span size='91%'>VOL {volume}%\n{icon}</span>",
+    "format-alt": "VOL {volume}% {icon}",
+    "format-muted": "<span size='91%'>VOL MUTED\n[\u00b7\u00b7\u00b7\u00b7\u00b7]</span>",
     "format-icons": {
       "default-muted": "MUTED",
       "default": [
