@@ -17,12 +17,12 @@ at `~/dotfiles` for the tmux layout and reload hooks.
 | nvim | [Neovim configuration](https://github.com/mikothedog/nvim-config) submodule |
 | opencode | Local Ollama provider and system TUI theme |
 | rofi | Application launcher and optional AI picker |
-| shared-assets | Fastfetch logo |
+| shared-assets | Fastfetch logo, lock screen image and animated Waybar avatar |
 | spotify-launcher | Spotify launcher options |
 | starship | Prompt layout and fallback colors |
 | theme | Palette sources, renderer, reload hooks, CLI and Neovim site plugin |
 | tmux | Terminal multiplexer configuration and status layout |
-| waybar | Panel, native active-window and avatar modules and Python helpers |
+| waybar | Panel with native active-window and avatar modules |
 | yazi | File manager settings, keymaps and plugin manifest |
 | zsh | Environment, PATH and interactive shell |
 
@@ -80,7 +80,21 @@ Neovim bootstraps lazy.nvim at startup. Install TPM in
   Create `~/Pictures/Screenshots` for the screenshot shortcut.
 - The AI picker uses zen-ai and Ollama. OpenCode expects a local Ollama service
   with the models listed in its config. The battery shortcut uses mouse-battery.
-  See [Waybar setup](waybar/.config/waybar/README.md) for optional integrations.
+
+## Waybar
+
+Click the spinning avatar at the far right for MikoCal, MikoTask and the theme
+picker. **Super+O** toggles a Rofi menu with the same choices. Use the arrow
+keys and Enter to select an item or Escape to dismiss the menu.
+
+The launchers look for `mikocal`, `mikotask` and `mikocodex` on `PATH`, then in
+`~/dev/projects/rust/<name>/target/release/`. MikoCodex also uses the `codex` CLI.
+Click the clock to toggle its compact display.
+
+Waybar reads `config.jsonc` and uses helpers in `scripts/`. The build compiles
+both native modules, writes their absolute paths and links the current theme.
+Rebuild after moving the checkout or editing native code. Press **Super+Shift+R**
+to restart Waybar.
 
 ## Themes
 
@@ -97,13 +111,23 @@ desktop color preference. Hyprlock, Rofi and Fastfetch read colors on launch.
 Yazi reads the active palette on launch through its stowed `theme.toml` symlink.
 The link expects the default state layout and the checkout at `~/dotfiles`.
 An open Yazi can reload its theme with `app:theme` or by reopening it.
-OpenCode uses its system theme. See [hook details](theme/.config/theme/hooks/README.md).
+OpenCode uses its system theme.
+
+Executable files in `theme/.config/theme/hooks/` run in name order with the
+absolute path to the current theme and a reason (`switch`, `build` or `reload`).
+Each hook has five seconds to finish. Skip applications that are not running.
+Neovim listens for `User ThemeReload`. Other clients can listen on Unix sockets
+under `$XDG_RUNTIME_DIR/theme` and read `theme/current/theme/colors.json` in the
+state directory.
+
+Templates render to their relative paths without the `.tmpl` suffix. Use
+`{{ table.key | hex }}` for colors, numeric keys such as `ansi.normal.0` for
+ANSI slots and a leading `{{? table.key }}` to omit a line for a missing role.
 
 ## Update and troubleshoot
 
 From the checkout, run `git pull --ff-only` and `git submodule update --init --recursive`.
 Preview changes with `stow -nRv -t "$HOME" waybar`, apply with
 `stow -Rv -t "$HOME" waybar` or remove links with `stow -Dv -t "$HOME" waybar`.
-Substitute another package as needed. Rebuild Waybar after relocating or
-changing its native code. For missing colors run `theme build`, select a palette,
+Substitute another package as needed. For missing colors run `theme build`, select a palette,
 then check `theme check` and `hyprctl configerrors`.

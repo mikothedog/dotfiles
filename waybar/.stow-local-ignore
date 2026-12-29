@@ -1,5 +1,10 @@
-# Exclude backup configurations.
+# Local backups and build outputs when Stow links individual files.
 ^/\.config/waybar/backup$
+__pycache__
+.+\.py[co]
+^/\.config/waybar/scripts/[^/]+\.so$
+^/\.config/waybar/scripts/active-window\.json$
+^/\.config/waybar/theme\.css$
 
 # GNU Stow defaults, since a local ignore file replaces them.
 RCS

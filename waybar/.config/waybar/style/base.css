@@ -33,7 +33,6 @@ window#waybar > box {
 #cpu,
 #custom-memory,
 #pulseaudio,
-#custom-battery,
 #custom-mikocodex {
     background-color: @card_bg;
     color: @parchment;

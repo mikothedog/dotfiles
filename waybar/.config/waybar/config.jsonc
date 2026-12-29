@@ -105,12 +105,6 @@
     "on-scroll-up": "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+",
     "on-scroll-down": "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"
   },
-  "custom/battery": {
-    "exec": "exec python3 \"$HOME/.config/waybar/scripts/right-group.py\" battery",
-    "return-type": "json",
-    "interval": 15,
-    "hide-empty-text": true
-  },
   "tray": {
     "icon-size": 16,
     "spacing": 4

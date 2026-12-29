@@ -1,4 +1,0 @@
-scripts/*.so
-**/__pycache__/
-scripts/active-window.json
-/theme.css

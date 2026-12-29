@@ -1,4 +1,4 @@
-"""Provide memory, battery and system-control modules for Waybar."""
+"""Provide memory and launcher actions for Waybar."""
 
 from html import escape
 import heapq
@@ -12,7 +12,6 @@ import time
 
 
 THEME = Path(os.getenv("XDG_STATE_HOME") or Path.home() / ".local/state") / "theme/current"
-POWER_SUPPLIES = Path("/sys/class/power_supply")
 TASK_BUS = "local.mikotask.app"
 THEME_CLI = Path.home() / ".local/bin/theme"
 
@@ -63,24 +62,6 @@ def resident_processes():
                 yield rss * page_kib, (process / "comm").read_text(errors="replace").strip()
         except (OSError, ValueError, IndexError):
             continue
-
-
-def battery():
-    for name in ("BAT0", "BAT1"):
-        try:
-            supply = POWER_SUPPLIES / name
-            capacity = int((supply / "capacity").read_text())
-            if not 0 <= capacity <= 100:
-                continue
-        except (OSError, ValueError):
-            continue
-        try:
-            status = (supply / "status").read_text().strip()
-        except OSError:
-            status = ""
-        emit(f"{capacity}%", escape(" · ".join(filter(None, (name, status)))))
-        return
-    emit("")
 
 
 def launch(name):
@@ -135,7 +116,7 @@ def pick_theme():
 if __name__ == "__main__":
     actions = {
         "toggle-mikotask": toggle_mikotask,
-        "memory": memory, "battery": battery,
+        "memory": memory,
         "pick-theme": pick_theme,
     }
     try:

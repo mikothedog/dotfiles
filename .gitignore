@@ -25,6 +25,7 @@ id_ed25519
 .gnupg/
 .aws/
 .codex/
+/.agents/
 auth.json
 credentials.json
 secrets.json
@@ -56,6 +57,7 @@ node_modules/
 *.o
 *.log
 *.tmp
+*.pid
 *.db
 *.db-wal
 *.db-shm
@@ -64,3 +66,7 @@ node_modules/
 /opencode/.config/opencode/package.json
 /opencode/.config/opencode/package-lock.json
 /opencode/.config/opencode/bun.lock
+
+# Waybar's generated module paths and palette link
+/waybar/.config/waybar/scripts/active-window.json
+/waybar/.config/waybar/theme.css
