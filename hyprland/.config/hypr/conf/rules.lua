@@ -53,10 +53,13 @@ hl.window_rule({
 	rounding_power = 1.75,
 })
 hl.window_rule({
-	match = { class = "Nsxiv" },
+	name = "media-viewers",
+	match = { class = "^(Nsxiv|mpv)$" },
 	float = true,
-	maximize = true,
-	center = true,
+	move = { "(monitor_w-window_w)*0.5", "30" },
+	border_size = 0,
+	rounding = 10,
+	rounding_power = 1.75,
 })
 hl.window_rule({
 	name = "tone3000-float",

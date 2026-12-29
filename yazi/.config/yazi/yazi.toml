@@ -2,8 +2,11 @@
 ratio = [17, 37, 30]
 
 [opener]
-gif = [
-	{ run = 'nsxiv -a %s', orphan = true, desc = "Play GIF", for = "linux" },
+image = [
+	{ run = '~/.config/yazi/scripts/open-image.py %s', orphan = true, desc = "View image", for = "linux" },
+]
+video = [
+	{ run = 'mpv --no-border --autofit-smaller=33%x33% --autofit-larger=90%x90% -- %s1', orphan = true, desc = "Play video", for = "linux" },
 ]
 play = [
 	{ run = 'mpv %s1', orphan = true, for = "unix" },
@@ -23,9 +26,8 @@ max_height = 3000
 prepend_rules = [
 	{ url = "*.pdf", use = "open" },
 	{ url = "*.html", use = "open" },
-	{ url = "*.png", use = "open" },
-	{ url = "*.jpg", use = "open" },
-	{ url = "*.gif", use = ["gif", "open"] },
+	{ mime = "image/*", use = ["image", "open"] },
+	{ mime = "video/*", use = ["video", "reveal"] },
 	{ url = "*.json", use = "edit" },
 	{ url = "*.sh", use = "edit" },
 	{ url = "*.toml", use = "edit" },
