@@ -137,6 +137,7 @@ tooltip, tooltip * {
     padding: 0 5px;
 }
 
+#avatar image,
 #tray image {
     -gtk-icon-shadow: none;
     -gtk-icon-effect: none;
