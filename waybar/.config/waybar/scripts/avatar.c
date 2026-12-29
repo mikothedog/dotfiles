@@ -39,9 +39,9 @@ static void launch(GtkMenuItem *item, gpointer action)
 {
     (void)item;
     const char *script = action;
-    g_autofree char *path = g_build_filename(g_get_user_config_dir(), "waybar", "scripts", script, NULL);
+    g_autofree char *path = g_build_filename(g_get_user_config_dir(), script, NULL);
     g_autoptr(GError) error = NULL;
-    g_autoptr(GSubprocess) child = g_str_equal(script, "right-group.py")
+    g_autoptr(GSubprocess) child = g_str_equal(script, "waybar/scripts/right-group.py")
         ? g_subprocess_new(G_SUBPROCESS_FLAGS_NONE, &error, "python3", path, "pick-theme", NULL)
         : g_subprocess_new(G_SUBPROCESS_FLAGS_NONE, &error, path, NULL);
     if (!child)
@@ -54,16 +54,17 @@ void *wbcffi_init(const wbcffi_init_info *info, const wbcffi_config_entry *confi
     (void)config_len;
     GtkWidget *button = gtk_menu_button_new();
     gtk_widget_set_name(button, "avatar");
-    gtk_widget_set_tooltip_text(button, "MikoCal · MikoTask · Theme Switcher");
+    gtk_widget_set_tooltip_text(button, "MikoCal · MikoTask · ZenAI · Theme Switcher");
     gtk_button_set_image(GTK_BUTTON(button), avatar_image());
     gtk_button_set_always_show_image(GTK_BUTTON(button), TRUE);
 
     GtkWidget *menu = gtk_menu_new();
     gtk_widget_set_name(menu, "avatar-menu");
     const char *entries[][2] = {
-        {"MikoCal", "mikocal-toggle.sh"},
-        {"MikoTask", "mikotask-toggle.sh"},
-        {"Theme Switcher", "right-group.py"},
+        {"MikoCal", "waybar/scripts/mikocal-toggle.sh"},
+        {"MikoTask", "waybar/scripts/mikotask-toggle.sh"},
+        {"ZenAI", "rofi/scripts/zen-ai.sh"},
+        {"Theme Switcher", "waybar/scripts/right-group.py"},
     };
     for (guint i = 0; i < G_N_ELEMENTS(entries); i++) {
         GtkWidget *item = gtk_menu_item_new_with_label(entries[i][0]);
