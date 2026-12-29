@@ -85,7 +85,19 @@ Neovim bootstraps lazy.nvim at startup. Install TPM in
 
 Click the spinning avatar at the far right or press **Super+O** to toggle
 the same Rofi menu. Choose MikoCal, MikoTask, ZenAI or Theme Switcher.
-Use the arrow keys and Enter to select an item or Escape to dismiss the menu.
+Hover to highlight and click once to launch. You can also use the arrow keys
+and Enter, or press Escape to dismiss the menu.
+
+Edit [avatar.tsv](waybar/.config/waybar/menus/avatar.tsv) to add or reorder
+entries. Each row contains a label, an executable and optional arguments
+separated by literal tabs. Relative paths resolve under `$XDG_CONFIG_HOME`
+(default `~/.config`). Bare commands use `PATH`. For shell logic, use a script.
+Blank lines and lines starting with `#` are skipped.
+
+Run `~/.config/rofi/scripts/compact-menu.sh path/to/menu.tsv` to reuse the
+launcher. Give each menu a distinct filename for independent toggling.
+The row count is automatic. Edit [compact-menu.rasi](rofi/.config/rofi/themes/compact-menu.rasi)
+to change the layout.
 
 The launchers look for `mikocal`, `mikotask` and `mikocodex` on `PATH`, then in
 `~/dev/projects/rust/<name>/target/release/`. MikoCodex also uses the `codex` CLI.

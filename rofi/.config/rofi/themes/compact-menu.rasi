@@ -1,0 +1,30 @@
+@import "miko.rasi"
+
+window {
+    location: northeast;
+    anchor: northeast;
+    width: 156px;
+    x-offset: -10px;
+    y-offset: 0px;
+}
+
+mainbox {
+    children: [ listview ];
+}
+
+listview {
+    spacing: 0px;
+}
+
+element {
+    children: [ element-text ];
+    padding: 7px 12px;
+}
+
+element-text {
+    font: "JetBrains Mono 11px";
+}
+
+element selected {
+    text-color: @theme-accent;
+}

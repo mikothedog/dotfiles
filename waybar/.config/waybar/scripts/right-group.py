@@ -1,3 +1,4 @@
+#!/usr/bin/env python3
 """Provide memory and launcher actions for Waybar."""
 
 from html import escape
