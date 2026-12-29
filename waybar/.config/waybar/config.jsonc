@@ -18,9 +18,7 @@
     "custom/memory",
     "pulseaudio",
     "custom/network",
-    "custom/clock-icon",
-    "custom/mikotask",
-    "custom/theme",
+    "cffi/avatar",
     "custom/center-clock"
   ],
   "hyprland/workspaces": {
