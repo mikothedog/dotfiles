@@ -147,21 +147,6 @@ tooltip, tooltip * {
     padding: 0 4px;
 }
 
-#avatar-menu {
-    background: @bar_bg;
-    border: 1px solid @border_color;
-    padding: 4px;
-}
-
-#avatar-menu menuitem {
-    color: @parchment;
-    border-radius: 4px;
-    padding: 7px 12px;
-}
-
-#avatar:hover,
-#avatar:checked,
-#avatar-menu menuitem:hover {
+#avatar:hover {
     background: @border_color;
-    color: @accent;
 }

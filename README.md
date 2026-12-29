@@ -83,9 +83,9 @@ Neovim bootstraps lazy.nvim at startup. Install TPM in
 
 ## Waybar
 
-Click the spinning avatar at the far right for MikoCal, MikoTask and the theme
-picker. **Super+O** toggles a Rofi menu with the same choices. Use the arrow
-keys and Enter to select an item or Escape to dismiss the menu.
+Click the spinning avatar at the far right or press **Super+O** to toggle
+the same Rofi menu. Choose MikoCal, MikoTask, ZenAI or Theme Switcher.
+Use the arrow keys and Enter to select an item or Escape to dismiss the menu.
 
 The launchers look for `mikocal`, `mikotask` and `mikocodex` on `PATH`, then in
 `~/dev/projects/rust/<name>/target/release/`. MikoCodex also uses the `codex` CLI.

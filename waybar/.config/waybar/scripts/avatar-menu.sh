@@ -5,7 +5,6 @@ if [ -s "$pidfile" ] && pkill -L -F "$pidfile" -x rofi 2>/dev/null; then
     exit 0
 fi
 
-# Align the keyboard launcher with the right edge of the 36px bar.
 scripts=$(dirname "$0")
 choice=$(printf '%s\n' MikoCal MikoTask ZenAI 'Theme Switcher' |
     rofi -pid "$pidfile" -dmenu -no-custom -no-show-icons -theme-str '
