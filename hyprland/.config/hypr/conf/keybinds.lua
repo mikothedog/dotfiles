@@ -16,7 +16,6 @@ local fastfetch = terminal
 local mainMod = "SUPER"
 
 -- Apps
-hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("systemctl suspend"))
 hl.bind(mainMod .. " + Q", hl.dsp.exec_cmd(terminal))
 hl.bind(mainMod .. " + N", hl.dsp.exec_cmd(editor))
 hl.bind(mainMod .. " + B", hl.dsp.exec_cmd(browser))
@@ -33,6 +32,7 @@ hl.bind(mainMod .. " + P", hl.dsp.window.pseudo()) -- dwindle
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }))
 
 -- Session
+hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("systemctl suspend"))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("hyprlock"))
 hl.bind(mainMod .. " + CTRL + SHIFT + M", hl.dsp.exec_cmd("hyprctl dispatch exit"))
 
