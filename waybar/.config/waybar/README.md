@@ -1,8 +1,9 @@
 # Blueprint Waybar
 
-Click the spinning avatar at the far right or press **Super+O** in Hyprland
-to open the MikoCal, MikoTask and Theme Switcher menu. The shortcut uses
-`gdbus` from GLib. Theme Switcher opens the Rofi picker.
+Click the spinning avatar at the far right for MikoCal, MikoTask and Theme
+Switcher. In Hyprland, release **Super+O** to open the same choices in a compact
+Rofi menu below the avatar. Use the arrow keys and Enter to select or Escape to
+dismiss. Theme Switcher opens the Rofi theme picker.
 
 ## Installation
 
