@@ -1,4 +1,6 @@
 MikoCal	waybar/scripts/mikocal-toggle.sh
 MikoTask	waybar/scripts/mikotask-toggle.sh
+MikoCodex	waybar/scripts/mikocodex-toggle.sh
+Sentinel	waybar/scripts/sentinel-toggle.sh
 ZenAI	rofi/scripts/zen-ai.sh
 Theme Switcher	waybar/scripts/right-group.py	pick-theme

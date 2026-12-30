@@ -9,7 +9,19 @@ window {
 }
 
 mainbox {
-    children: [ listview ];
+    children: [ inputbar, listview ];
+    spacing: 4px;
+}
+
+inputbar {
+    children: [ entry ];
+    background-color: @theme-selection-bg;
+    padding: 7px 12px;
+}
+
+entry {
+    font: "JetBrains Mono 11px";
+    placeholder: "Search…";
 }
 
 listview {

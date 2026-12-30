@@ -28,7 +28,7 @@ done < "$menu"
 (( ${#labels[@]} )) || exit 0
 
 index=$(printf '%s\n' "${labels[@]}" |
-    rofi -pid "$pidfile" -dmenu -no-custom -no-show-icons -format i \
+    rofi -pid "$pidfile" -dmenu -i -no-case-smart -no-custom -no-show-icons -format i \
         -hover-select -me-select-entry '' -me-accept-entry MousePrimary \
         -theme "$config/rofi/themes/compact-menu.rasi" \
         -theme-str "listview { lines: ${#labels[@]}; }") || exit 0

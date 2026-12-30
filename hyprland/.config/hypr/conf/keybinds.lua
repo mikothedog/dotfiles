@@ -30,6 +30,8 @@ hl.bind(mainMod .. " + C", hl.dsp.window.close())
 hl.bind(mainMod .. " + F", hl.dsp.window.fullscreen())
 hl.bind(mainMod .. " + P", hl.dsp.window.pseudo()) -- dwindle
 hl.bind(mainMod .. " + SHIFT + F", hl.dsp.window.float({ action = "toggle" }))
+hl.bind("SUPER + Tab", hl.dsp.window.cycle_next())
+hl.bind("SUPER + SHIFT + Tab", hl.dsp.window.cycle_next({ next = false }))
 
 -- Session
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("systemctl suspend"))
