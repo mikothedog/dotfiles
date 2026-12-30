@@ -50,7 +50,7 @@ palette files and executable hooks.
 ```bash
 git clone --recurse-submodules https://github.com/mikothedog/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-mkdir -p ~/.config/{hypr,opencode} ~/.local/bin ~/.local/share/nvim/site
+mkdir -p ~/.config/{hypr,opencode} ~/.local/bin ~/.local/share/nvim/site/pack
 packages=(fastfetch ghostty hyprland mako nvim opencode rofi shared-assets spotify-launcher starship theme tmux waybar yazi zsh)
 stow -nv -d "$PWD" -t "$HOME" "${packages[@]}"
 ```
@@ -67,7 +67,9 @@ make -B -C ~/.config/waybar
 
 Start a new Zsh shell to pick up the generated Starship config. For an existing
 checkout initialize Neovim with `git submodule update --init --recursive`.
-Neovim bootstraps lazy.nvim at startup. Install TPM in
+Neovim 0.13 installs plugins from its lockfile with `vim.pack`. Keep
+`site/pack` a real directory so installed plugins stay outside the theme
+package. Install TPM in
 `~/.tmux/plugins/tpm` and press Ctrl-a then Shift-I in tmux. Run
 `ya pkg install` for Yazi's plugins.
 

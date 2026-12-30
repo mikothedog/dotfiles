@@ -70,3 +70,6 @@ node_modules/
 # Waybar's generated module paths and palette link
 /waybar/.config/waybar/scripts/active-window.json
 /waybar/.config/waybar/theme.css
+
+# Neovim packages if Stow folds the site/pack directory
+/theme/.local/share/nvim/site/pack/core/
