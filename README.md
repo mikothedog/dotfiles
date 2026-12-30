@@ -16,7 +16,7 @@ at `~/dotfiles` for the tmux layout and reload hooks.
 | mako | Notifications |
 | nvim | [Neovim configuration](https://github.com/mikothedog/nvim-config) submodule |
 | opencode | Local Ollama provider and system TUI theme |
-| rofi | Application launcher and optional AI picker |
+| rofi | Application launcher and avatar menu |
 | shared-assets | Fastfetch logo, lock screen image and animated Waybar avatar |
 | spotify-launcher | Spotify launcher options |
 | starship | Prompt layout and fallback colors |
@@ -80,13 +80,14 @@ package. Install TPM in
 - Supply `~/Pictures/wallpapers/februus.png` for Hyprpaper and
   `~/Pictures/wallpapers/gruvbox_girl.png` for Hyprlock or edit those paths.
   Create `~/Pictures/Screenshots` for the screenshot shortcut.
-- The AI picker uses zen-ai and Ollama. OpenCode expects a local Ollama service
+- **Super+A** toggles MikoAI, which uses Ollama. OpenCode expects a local Ollama service
   with the models listed in its config. The battery shortcut uses mouse-battery.
 
 ## Waybar
 
 Click the spinning avatar at the far right or press **Super+O** to toggle
-the same Rofi menu. Choose MikoCal, MikoTask, ZenAI or Theme Switcher.
+the same Rofi menu. Choose MikoCal, MikoTask, MikoCodex, Sentinel,
+MikoAI or Theme Switcher.
 Hover to highlight and click once to launch. You can also use the arrow keys
 and Enter, or press Escape to dismiss the menu.
 

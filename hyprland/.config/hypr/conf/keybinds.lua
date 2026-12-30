@@ -5,7 +5,6 @@ local systemMonitor = terminal .. " -e btop"
 local fileManager = terminal .. " --title=Yazi -e /sbin/yazi"
 local musicPlayer = "spotify-launcher"
 local toggleMenu = "~/.config/rofi/scripts/rofi-toggle.sh"
-local zenAI = "~/.config/rofi/scripts/zen-ai.sh"
 local editor = terminal .. " -e /sbin/nvim"
 local browser = "zen-browser"
 local bluetui = terminal .. " -e /sbin/bluetui"
@@ -41,7 +40,7 @@ hl.bind(mainMod .. " + CTRL + SHIFT + M", hl.dsp.exec_cmd("hyprctl dispatch exit
 -- Utilities
 -- Physical O on both US and Hebrew layouts.
 hl.bind(mainMod .. " + code:32", hl.dsp.exec_cmd("~/.config/waybar/scripts/avatar-menu.sh"))
-hl.bind(mainMod .. " + A", hl.dsp.exec_cmd(zenAI))
+hl.bind(mainMod .. " + A", hl.dsp.exec_cmd("~/.config/waybar/scripts/mikoai-toggle.sh"))
 hl.bind(mainMod .. " + W", hl.dsp.exec_cmd("~/.config/hypr/scripts/random-wallpaper.sh"))
 hl.bind(mainMod .. " + SHIFT + C", hl.dsp.exec_cmd("~/.config/waybar/scripts/mikocal-toggle.sh"))
 hl.bind(mainMod .. " + SHIFT + T", hl.dsp.exec_cmd("~/.config/waybar/scripts/mikotask-toggle.sh"))
