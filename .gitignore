@@ -21,6 +21,10 @@ Thumbs.db
 *.kdbx
 id_rsa
 id_ed25519
+id_ecdsa
+.netrc
+.git-credentials
+client_secret*.json
 .ssh/
 .gnupg/
 .aws/
@@ -35,6 +39,7 @@ secrets.json
 *.local.lua
 *.local.toml
 *.local.json
+*.local.sh
 
 # Backups and editor files
 backup/

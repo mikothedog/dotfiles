@@ -2,9 +2,71 @@
 
 <img src="shared-assets/.config/assets/logo.png" alt="Fastfetch logo" width="160">
 
-GNU Stow packages for a Hyprland Lua desktop. The setup below selects **Vesper**
-and uses the default XDG directories under your home directory. Keep the checkout
-at `~/dotfiles` for the tmux layout and reload hooks.
+GNU Stow packages for a Hyprland Lua desktop. Keep the checkout at `~/dotfiles`
+and use the default XDG directories for the tmux layout, theme links and hooks.
+
+## Install on Arch Linux
+
+Start from a booted Arch installation with a working connection, Git and sudo.
+The base system, kernel and bootloader are prerequisites. Run these commands
+as your regular desktop user.
+
+```bash
+git clone https://github.com/mikothedog/dotfiles.git ~/dotfiles
+~/dotfiles/scripts/install.sh --dry-run
+~/dotfiles/scripts/install.sh
+```
+
+The installer runs a full Pacman upgrade, builds yay if missing and installs
+the [desktop packages](scripts/install/packages.sh) including Waybar from the AUR.
+Review the package prompts as they appear. It initializes the Neovim submodule,
+stows the modules below, renders and checks every palette, compiles the three
+Waybar modules and installs tmux and Yazi plugins. The first run selects Vesper.
+Reruns keep the active palette unless you pass `--theme NAME`.
+
+The installer enables Bluetooth, time sync, SSD trimming, package cache cleanup,
+PipeWire, WirePlumber and Mako. Reboot to activate the services, then run
+`start-hyprland` from a TTY.
+
+Use `~/dotfiles/scripts/install.sh --workstation` for the full AMD workstation, including ROCm,
+Ollama and its service, Scarlett and guitar tools, Android and development tools.
+Enable `[multilib]` in Pacman first to include Steam and 32-bit Radeon drivers.
+Both profiles use current Arch and AUR releases. Review the package lists when
+restoring on different hardware.
+
+For the configured shell and `~/.local/bin` on PATH, run `chsh -s /usr/bin/zsh`
+and log in again. Stow links the installer into `~/scripts`. Its package list
+and Git sources stay in `~/dotfiles/scripts/install/`.
+
+```bash
+~/scripts/install.sh --dry-run --workstation
+~/scripts/install.sh --dotfiles-only          # skip packages, services and plugins
+~/scripts/install.sh --dotfiles-only --theme retrobox
+```
+
+Move conflicting files outside the checkout and rerun. Stow checks for conflicts
+before linking. Keep `~/.config/theme`, `~/.config/waybar` and `~/.config/yazi` as
+whole-directory links. See [Personalize](#personalize) for wallpapers and local apps.
+
+### Personal apps
+
+`--workstation` clones missing projects at the [recorded commits](scripts/install/repos.sh)
+using Git's detached checkout mode. It builds MikoCal, MikoTask and MikoCodex
+under `~/dev/projects/rust` with `cargo build --release --locked` and links the
+release binaries into `~/.local/bin`. Existing Rust commands take precedence.
+MikoAI uses its own installer in `~/dev/projects/go/mikoai` to build the Go
+binary and install its desktop entry and icon.
+
+Keep Sentinel and mouse-battery under `~/dev/projects/rust`. To clone either
+missing project, set `SENTINEL_GIT_URL` or `MOUSE_BATTERY_GIT_URL` before
+running the installer. Each is skipped when both its directory and URL are
+absent. Use SSH or a Git credential helper for private repositories. Keep
+credentials out of clone URLs and the public manifest. The installer clones
+projects under `~/dev/projects`, outside the dotfiles checkout.
+
+The installer skips modified checkouts, conflicting remotes and revisions that
+differ from the recorded commit. To upgrade a pinned app, update its checkout
+and the matching commit in `scripts/install/repos.sh` together.
 
 ## Packages
 
@@ -17,6 +79,7 @@ at `~/dotfiles` for the tmux layout and reload hooks.
 | nvim | [Neovim configuration](https://github.com/mikothedog/nvim-config) submodule |
 | opencode | Local Ollama provider and system TUI theme |
 | rofi | Application launcher and avatar menu |
+| scripts | Installer linked into `~/scripts` |
 | shared-assets | Fastfetch logo, lock screen image and animated Waybar avatar |
 | spotify-launcher | Spotify launcher options |
 | starship | Prompt layout and fallback colors |
@@ -26,7 +89,7 @@ at `~/dotfiles` for the tmux layout and reload hooks.
 | yazi | File manager settings, keymaps and plugin manifest |
 | zsh | Environment, PATH and interactive shell |
 
-## Requirements
+## Manual requirements
 
 Install Git, GNU Stow, Bash, coreutils, util-linux, procps-ng and Python 3.11
 or newer. Use Hyprland with Lua configuration support (0.55+), hypridle,
@@ -40,7 +103,7 @@ zsh-autosuggestions. Desktop bindings use wl-clipboard, cliphist, grim,
 slurp, libnotify, wireplumber, playerctl, brightnessctl and rofi-emoji.
 Review [the bindings](hyprland/.config/hypr/conf/keybinds.lua) for optional apps.
 
-## Install
+## Manual install
 
 Run in Bash. Back up conflicting files outside the checkout before deployment.
 Create real parent directories so Stow can share them with local app state.
@@ -50,7 +113,8 @@ palette files and executable hooks.
 ```bash
 git clone --recurse-submodules https://github.com/mikothedog/dotfiles.git ~/dotfiles
 cd ~/dotfiles
-mkdir -p ~/.config/{hypr,opencode} ~/.local/bin ~/.local/share/nvim/site/pack
+mkdir -p ~/scripts ~/.config/{hypr,opencode} ~/.local/bin ~/.local/share/nvim/site/pack
+stow -nv -d "$PWD" -t "$HOME/scripts" --ignore='^install$' scripts
 packages=(fastfetch ghostty hyprland mako nvim opencode rofi shared-assets spotify-launcher starship theme tmux waybar yazi zsh)
 stow -nv -d "$PWD" -t "$HOME" "${packages[@]}"
 ```
@@ -58,6 +122,7 @@ stow -nv -d "$PWD" -t "$HOME" "${packages[@]}"
 Resolve conflicts shown in the preview, then continue in the same shell.
 
 ```bash
+stow -v -d "$PWD" -t "$HOME/scripts" --ignore='^install$' scripts
 stow -v -d "$PWD" -t "$HOME" "${packages[@]}"
 ~/.local/bin/theme build
 make -B -C ~/.config/waybar
@@ -77,8 +142,8 @@ package. Install TPM in
 
 - Adjust `~/.config/hypr/conf/monitors.lua` (HDMI-A-2 at 4K 120 Hz with an
   automatic fallback) and `conf/input.lua` (US and Hebrew layouts).
-- Supply `~/Pictures/wallpapers/februus.png` for Hyprpaper and
-  `~/Pictures/wallpapers/gruvbox_girl.png` for Hyprlock or edit those paths.
+- Supply `~/Pictures/wallpapers/pixel-view.png` for Hyprpaper and Hyprlock and
+  `~/Pictures/wallpapers/februus.png` for Hyprpaper's preload or edit those paths.
   Create `~/Pictures/Screenshots` for the screenshot shortcut.
 - **Super+A** toggles MikoAI, which uses Ollama. OpenCode expects a local Ollama service
   with the models listed in its config. The battery shortcut uses mouse-battery.
@@ -102,7 +167,7 @@ launcher. Give each menu a distinct filename for independent toggling.
 The row count is automatic. Edit [compact-menu.rasi](rofi/.config/rofi/themes/compact-menu.rasi)
 to change the layout.
 
-The launchers look for `mikocal`, `mikotask` and `mikocodex` on `PATH`, then in
+The launchers look for `mikocal`, `mikotask`, `mikocodex` and `sentinel` on `PATH`, then in
 `~/dev/projects/rust/<name>/target/release/`. MikoCodex also uses the `codex` CLI.
 While a local Codex turn is running, a spinning avatar replaces `CX` next to
 the remaining quota. Click the module to toggle the MikoCodex drawer.
