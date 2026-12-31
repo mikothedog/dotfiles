@@ -100,7 +100,7 @@ Nerd Font for icons.
 Waybar needs make, a C compiler, pkgconf, gtk3, glib2, json-glib,
 python-gobject, iproute2 and a session bus. Zsh uses starship, zoxide and
 zsh-autosuggestions. Desktop bindings use wl-clipboard, cliphist, grim,
-slurp, libnotify, wireplumber, playerctl, brightnessctl and rofi-emoji.
+slurp, libnotify, wireplumber, playerctl and rofi-emoji.
 Review [the bindings](hyprland/.config/hypr/conf/keybinds.lua) for optional apps.
 
 ## Manual install

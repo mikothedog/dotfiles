@@ -35,7 +35,7 @@ hl.bind("SUPER + SHIFT + Tab", hl.dsp.window.cycle_next({ next = false }))
 -- Session
 hl.bind(mainMod .. " + Escape", hl.dsp.exec_cmd("systemctl suspend"))
 hl.bind(mainMod .. " + SHIFT + L", hl.dsp.exec_cmd("hyprlock"))
-hl.bind(mainMod .. " + CTRL + SHIFT + M", hl.dsp.exec_cmd("hyprctl dispatch exit"))
+hl.bind(mainMod .. " + CTRL + SHIFT + M", hl.dsp.exit())
 
 -- Utilities
 -- Physical O on both US and Hebrew layouts.
@@ -115,10 +115,6 @@ hl.bind(
 	hl.dsp.exec_cmd("wpctl set-mute @DEFAULT_AUDIO_SOURCE@ toggle"),
 	{ locked = true, repeating = true }
 )
-
--- Brightness (locked + repeating)
-hl.bind("XF86MonBrightnessUp", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 2%+"), { locked = true, repeating = true })
-hl.bind("XF86MonBrightnessDown", hl.dsp.exec_cmd("brightnessctl -e4 -n2 set 2%-"), { locked = true, repeating = true })
 
 -- Media (locked)
 hl.bind("XF86AudioNext", hl.dsp.exec_cmd("playerctl next"), { locked = true })
