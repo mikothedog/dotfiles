@@ -4,13 +4,14 @@ set -euo pipefail
 usage() {
     cat <<'EOF'
 Usage: ~/scripts/install.sh [--dry-run] [--theme NAME] [--workstation | --dotfiles-only]
-                           [--kwallet-pam login|greetd]
+                           [--backups] [--kwallet-pam login|greetd]
 
 By default install the Arch desktop, plugins and services, then use Vesper
 on first setup or preserve the current palette on later runs.
 
   --dry-run        Print the plan and simulate Stow when available
   --workstation    Add AMD, ROCm, audio, gaming, development and personal apps
+  --backups        Add pre-yay, rsync and Timeshift to either package profile
   --dotfiles-only  Only initialize Neovim, Stow, build Waybar and render themes
   --theme NAME     Select a palette from theme/.config/theme/palettes
   --kwallet-pam    Set up KWallet auto-unlock for TTY login (login) or greetd
@@ -32,6 +33,7 @@ run() {
 }
 
 preview=false
+backups=false
 profile=desktop
 palette=
 kwallet_pam=
@@ -39,6 +41,7 @@ while (( $# )); do
     case $1 in
         -h|--help) usage; exit 0 ;;
         --dry-run) preview=true ;;
+        --backups) backups=true ;;
         --workstation|--dotfiles-only)
             [[ $profile == desktop ]] || die 'Choose one installation profile'
             profile=${1#--} ;;
@@ -58,6 +61,8 @@ while (( $# )); do
 done
 [[ $profile != dotfiles-only || -z $kwallet_pam ]] ||
     die '--kwallet-pam requires package setup'
+[[ $profile != dotfiles-only || $backups == false ]] ||
+    die '--backups requires package setup'
 
 # Keep optional repository locations out of package and build environments.
 export -n SENTINEL_GIT_URL MOUSE_BATTERY_GIT_URL
@@ -87,6 +92,7 @@ flock -n "$lock" 9 || die 'Another installation is running'
 
 modules=(fastfetch ghostty hyprland mako nvim opencode rofi shared-assets
          spotify-launcher starship theme tmux waybar yazi zsh)
+if $backups; then modules+=(pre-yay); fi
 stow_args=(-d "$root" -t "$HOME" "${modules[@]}")
 script_args=(-d "$root" -t "$HOME/scripts" --ignore='^install$' scripts)
 current=$HOME/.local/state/theme/current
@@ -135,6 +141,7 @@ install_packages() {
             printf 'Skipping Steam and 32-bit drivers. Enable multilib and rerun to include them.\n'
         fi
     fi
+    if $backups; then desktop+=("${backup_packages[@]}"); fi
     run sudo pacman -Syu --needed "${desktop[@]}"
     if ! command -v yay >/dev/null; then
         printf 'Build yay from https://aur.archlinux.org/yay.git with makepkg -si --needed\n'
@@ -261,6 +268,9 @@ run mkdir -p "$HOME/scripts" "$HOME"/.config/{hypr,opencode} "$HOME"/.local/{bin
     "$HOME"/Pictures/{Screenshots,wallpapers}
 run stow -v "${script_args[@]}"
 run stow -v "${stow_args[@]}"
+if $backups; then
+    printf 'Before using pre-yay, verify ~/.config/pre-yay/mounts and Timeshift. See %s/README.md.\n' "$root"
+fi
 
 theme=$HOME/.local/bin/theme
 run "$theme" build

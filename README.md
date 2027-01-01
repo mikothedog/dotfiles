@@ -33,6 +33,8 @@ Ollama and its service, Scarlett and guitar tools, Android and development tools
 Enable `[multilib]` in Pacman first to include Steam and 32-bit Radeon drivers.
 Both profiles use current Arch and AUR releases. Review the package lists when
 restoring on different hardware.
+Add [`--backups`](#pre-update-backups) to either profile to install the optional
+backup tools. Neither profile requires a backup drive.
 
 For the configured shell and `~/.local/bin` on PATH, run `chsh -s /usr/bin/zsh`
 and log in again. Stow links the installer into `~/scripts`. Its package list
@@ -40,6 +42,7 @@ and Git sources stay in `~/dotfiles/scripts/install/`.
 
 ```bash
 ~/scripts/install.sh --dry-run --workstation
+~/scripts/install.sh --dry-run --workstation --backups
 ~/scripts/install.sh --dotfiles-only          # skip packages, services and plugins
 ~/scripts/install.sh --dotfiles-only --theme retrobox
 ```
@@ -78,6 +81,7 @@ and the matching commit in `scripts/install/repos.sh` together.
 | mako | Notifications |
 | nvim | [Neovim configuration](https://github.com/mikothedog/nvim-config) submodule |
 | opencode | Local Ollama provider and system TUI theme |
+| pre-yay | Optional with `--backups`. Samsung T7 home mirror and Timeshift snapshot helper |
 | rofi | Application launcher and avatar menu |
 | scripts | Installer linked into `~/scripts` |
 | shared-assets | Fastfetch logo, lock screen image and animated Waybar avatar |
@@ -88,6 +92,52 @@ and the matching commit in `scripts/install/repos.sh` together.
 | waybar | Panel with native active-window and avatar modules |
 | yazi | File manager settings, keymaps and plugin manifest |
 | zsh | Environment, PATH and interactive shell |
+
+### Pre-update backups
+
+`--backups` adds rsync, Timeshift and the `~/.local/bin/pre-yay` Stow link
+to the desktop or workstation install. It cannot be combined with
+`--dotfiles-only`. The installer never runs a backup, mounts a drive or
+writes your private settings. Omitting the flag leaves existing backups,
+packages and links alone.
+
+For a workstation installation with backups, run
+
+```bash
+~/dotfiles/scripts/install.sh --workstation --backups
+```
+
+To link only the helper on an existing system with its dependencies installed,
+run `stow -d "$HOME/dotfiles" -t "$HOME" pre-yay` with `~/.local/bin` present.
+
+The helper is specific to the owner of `/home/miko`. For a new setup, copy
+the [example](scripts/install/pre-yay.example) outside Git without replacing
+existing settings.
+
+```bash
+mkdir -p -m 700 ~/.config/pre-yay
+(umask 077 && set -C && cat ~/dotfiles/scripts/install/pre-yay.example > ~/.config/pre-yay/mounts)
+```
+
+Edit `~/.config/pre-yay/mounts` (mode 600). Replace all three placeholders
+with the following values, one per line with no quotes or comments.
+
+1. Root filesystem UUID from `findmnt -nro UUID --mountpoint /`.
+2. Boot filesystem UUID from `findmnt -nro UUID --mountpoint /boot`.
+3. Verified NVMe partition path for Timeshift, as shown by `lsblk -f`.
+
+Configure Timeshift first. After a reinstall, restore any missing home files
+from the T7 **before** running `pre-yay`. The helper checks both filesystem
+UUIDs before mounting the backup drive. Verify the external disk label
+`T7_HOME` and the destination `/mnt/t7-home/miko-home/`. **rsync --delete
+mirrors deletions** and skips `.cache`, `target` and `node_modules` directories.
+Timeshift runs afterward and the script retains the ten newest listed snapshots.
+
+After a successful copy and any requested unmount, the helper prints confirmation
+and atomically records an ISO 8601 timestamp in
+`${XDG_STATE_HOME:-$HOME/.local/state}/pre-yay/t7-home.last-success`.
+Copy or unmount failure leaves the previous timestamp intact. A later Timeshift
+failure still exits with an error but preserves the new home-copy timestamp.
 
 ## Manual requirements
 

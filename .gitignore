@@ -41,6 +41,10 @@ secrets.json
 *.local.json
 *.local.sh
 
+# Local backup settings and success markers
+**/.config/pre-yay/
+**/.local/state/pre-yay/
+
 # Backups and editor files
 backup/
 backups/

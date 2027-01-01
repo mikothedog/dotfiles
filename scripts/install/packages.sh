@@ -23,10 +23,11 @@ workstation=(
     android-tools scrcpy jdk-openjdk jdk21-openjdk nodejs npm rust go cmake meson
     gtk4 sqlite tzdata libxkbcommon wayland zenity webkit2gtk-4.1 webkitgtk-6.0
     discord glow greetd-tuigreet htop nano tree usbutils smartmontools
-    timeshift zram-generator woff2-font-awesome wofi
+    zram-generator woff2-font-awesome wofi
 )
 workstation_aur=(
     android-sdk-cmdline-tools-latest downgrade localsend-bin
     scarlett2-firmware tone3000-plugin-bin
 )
 multilib=(steam lib32-mesa lib32-vulkan-radeon)
+backup_packages=(rsync timeshift)
