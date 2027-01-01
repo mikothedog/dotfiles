@@ -1,4 +1,4 @@
-all: theme.css scripts/avatar.so scripts/mikocodex.so scripts/active-window.so scripts/active-window.json
+all: theme.css scripts/avatar.so scripts/mikocodex.so scripts/active-window.so scripts/active-window.json $(HOME)/.local/bin/waybar-guitar
 
 scripts/avatar.so scripts/mikocodex.so: scripts/avatar-image.h
 
@@ -12,3 +12,9 @@ scripts/active-window.json: Makefile
 .PHONY: theme.css
 theme.css:
 	ln -sfn "$${XDG_STATE_HOME:-$$HOME/.local/state}/theme/current/waybar/colors.css" $@
+
+$(HOME)/.local/bin/waybar-guitar: scripts/waybar-guitar/main.c Makefile
+	mkdir -p $(@D)
+	$(CC) -std=gnu11 -O2 -Wall -Wextra -o $@.tmp $< \
+	    $(shell pkg-config --cflags --libs libpipewire-0.3) -lm
+	mv -f $@.tmp $@

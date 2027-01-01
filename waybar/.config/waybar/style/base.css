@@ -104,6 +104,31 @@ window#waybar > box {
     color: @sand;
 }
 
+#custom-guitar.idle,
+#custom-guitar.playing {
+    min-width: 22px;
+    min-height: 27px;
+    /* Load the strip offscreen before the first strum. */
+    background-image: url("../assets/guitar/avatar-guitar.png"),
+                      url("../assets/guitar/avatar-guitar-strip.png");
+    background-repeat: no-repeat;
+    background-size: auto 27px;
+    background-position: center, -660px center;
+}
+
+/* GTK 3 CSS uses a static GIF frame. Step through the 30-frame strip at 10 fps. */
+#custom-guitar.playing {
+    /* At -660px the next copy starts on frame 1, even at the loop boundary. */
+    background-repeat: no-repeat, repeat-x;
+    background-position: -22px center, 0 center;
+    animation: guitar-strum 3s steps(30, end) infinite;
+}
+
+@keyframes guitar-strum {
+    from { background-position: -22px center, 0 center; }
+    to   { background-position: -22px center, -660px center; }
+}
+
 tooltip {
     background-image: none;
     background-color: @tooltip_bg;

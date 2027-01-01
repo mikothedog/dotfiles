@@ -150,6 +150,23 @@ package. Install TPM in
 
 ## Waybar
 
+The guitarist immediately left of the window title watches Scarlett Solo 4th Gen
+input 1 through shared PipeWire capture. The HiFi profile calls this source
+`Mic1`. Enable INST on the Scarlett to show the idle guitarist and start
+capture. A peak above threshold animates the icon until 40 ms after
+the last note. Line mode or USB removal hides it and releases capture.
+INST is a manual switch. A cable change alone does not affect visibility.
+
+Rebuild with `make -C ~/.config/waybar` and reload with `pkill -USR2 -x waybar`.
+Tune `custom/guitar` in `config.jsonc` with `--threshold -45` (peak dBFS),
+`--hold-ms 40` or `--device` followed by the exact source name from
+`wpctl status -n`. The playing animation uses a transparent strip matching
+the GIF so GTK can advance frames without calling the detector.
+
+Check `ps -C waybar-guitar -o pid,etime,pcpu,rss` after a minute of silence.
+Strum to check the quick stop, then unplug and reconnect the interface
+to check that the icon follows INST mode. Only one bar owns capture.
+
 Click the spinning avatar at the far right or press **Super+O** to toggle
 the same Rofi menu. Choose MikoCal, MikoTask, MikoCodex, Sentinel,
 MikoAI or Theme Switcher.

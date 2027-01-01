@@ -9,6 +9,7 @@
     "hyprland/workspaces"
   ],
   "modules-center": [
+    "custom/guitar",
     "cffi/active-window"
   ],
   "modules-right": [
@@ -105,6 +106,13 @@
     "on-click": "exec pavucontrol",
     "on-scroll-up": "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%+",
     "on-scroll-down": "exec wpctl set-volume @DEFAULT_AUDIO_SINK@ 2%-"
+  },
+  "custom/guitar": {
+    "exec": "exec \"$HOME/.local/bin/waybar-guitar\"",
+    "return-type": "json",
+    "hide-empty-text": true,
+    "exec-on-event": false,
+    "tooltip": false
   },
   "tray": {
     "icon-size": 16,
