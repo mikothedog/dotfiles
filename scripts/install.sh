@@ -4,6 +4,7 @@ set -euo pipefail
 usage() {
     cat <<'EOF'
 Usage: ~/scripts/install.sh [--dry-run] [--theme NAME] [--workstation | --dotfiles-only]
+                           [--kwallet-pam login|greetd]
 
 By default install the Arch desktop, plugins and services, then use Vesper
 on first setup or preserve the current palette on later runs.
@@ -12,6 +13,7 @@ on first setup or preserve the current palette on later runs.
   --workstation    Add AMD, ROCm, audio, gaming, development and personal apps
   --dotfiles-only  Only initialize Neovim, Stow, build Waybar and render themes
   --theme NAME     Select a palette from theme/.config/theme/palettes
+  --kwallet-pam    Set up KWallet auto-unlock for TTY login (login) or greetd
   -h, --help       Show this help
 
 For missing local projects, --workstation accepts SENTINEL_GIT_URL and
@@ -32,6 +34,7 @@ run() {
 preview=false
 profile=desktop
 palette=
+kwallet_pam=
 while (( $# )); do
     case $1 in
         -h|--help) usage; exit 0 ;;
@@ -43,10 +46,18 @@ while (( $# )); do
             [[ ${2:-} =~ ^[a-z0-9]+(-[a-z0-9]+)*$ ]] || die 'Expected a palette name after --theme'
             palette=$2
             shift ;;
+        --kwallet-pam)
+            case ${2:-} in
+                login|greetd) kwallet_pam=$2 ;;
+                *) die 'Expected login or greetd after --kwallet-pam' ;;
+            esac
+            shift ;;
         *) die "Unknown option $1. See --help" ;;
     esac
     shift
 done
+[[ $profile != dotfiles-only || -z $kwallet_pam ]] ||
+    die '--kwallet-pam requires package setup'
 
 # Keep optional repository locations out of package and build environments.
 export -n SENTINEL_GIT_URL MOUSE_BATTERY_GIT_URL
@@ -141,6 +152,53 @@ install_plugins() {
     run ya pkg install
 }
 
+configure_kwallet_pam() {
+    local pam_file=/etc/pam.d/$kwallet_pam
+    printf 'Configure KWallet auto-unlock in %s\n' "$pam_file"
+    if ! $preview; then
+        [[ -f $pam_file ]] || die "Missing $pam_file. Install the selected login service first."
+        [[ -x /usr/bin/ksecretd && -f /usr/lib/security/pam_kwallet5.so ]] ||
+            die 'KWallet PAM module or daemon is missing'
+    fi
+    run sudo python3 -I - "$pam_file" <<'PY'
+import os
+from pathlib import Path
+import re
+import stat
+import sys
+import tempfile
+
+path = Path(sys.argv[1])
+original = path.lstat()
+if not stat.S_ISREG(original.st_mode):
+    sys.exit(f"Expected a regular PAM configuration file at {path}")
+
+contents = path.read_text(encoding="utf-8")
+rules = {
+    "auth": "auth       optional     pam_kwallet5.so",
+    "session": "session    optional     pam_kwallet5.so auto_start force_run kwalletd=/usr/bin/ksecretd",
+}
+for kind in tuple(rules):
+    if re.search(rf"^\s*-?{kind}[ \t]+(?:\[[^\]\n]*\]|\S+)[ \t]+"
+                 r"(?:\S*/)?pam_kwallet5\.so(?=[ \t\n]|$)", contents, re.M):
+        del rules[kind]
+
+if rules:
+    updated = "\n".join([contents.rstrip("\n"), *rules.values(), ""])
+    with tempfile.NamedTemporaryFile(dir=path.parent, delete=False) as temp:
+        temp_path = Path(temp.name)
+        try:
+            temp.write(updated.encode("utf-8"))
+            temp.flush()
+            os.fchown(temp.fileno(), original.st_uid, original.st_gid)
+            os.fchmod(temp.fileno(), stat.S_IMODE(original.st_mode))
+            os.fsync(temp.fileno())
+            os.replace(temp_path, path)
+        finally:
+            temp_path.unlink(missing_ok=True)
+PY
+}
+
 install_project() {
     local project=$1 url=$2 revision=${3:-}
     local dir=$HOME/dev/projects/$project name=${project##*/}
@@ -217,6 +275,7 @@ if [[ $profile != dotfiles-only ]]; then
     run systemctl --user --root=/ enable "${user_units[@]}"
     if [[ $profile == workstation ]]; then source "$scripts/install/repos.sh"; fi
     install_plugins
+    if [[ -n $kwallet_pam ]]; then configure_kwallet_pam; fi
 fi
 if $preview; then
     printf 'Preview complete. No changes made.\n'

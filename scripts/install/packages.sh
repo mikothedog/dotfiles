@@ -3,7 +3,7 @@ desktop=(
     base-devel git stow pacman-contrib python lua glib2 gtk3 json-glib
     python-gobject pkgconf iproute2 xdg-user-dirs xdg-utils
     hyprland hypridle hyprlock hyprpaper xdg-desktop-portal-hyprland
-    xorg-xwayland mesa polkit-kde-agent qt5-wayland qt6-wayland
+    xorg-xwayland mesa polkit-kde-agent kwallet-pam qt5-wayland qt6-wayland
     ghostty mako rofi rofi-emoji cliphist wl-clipboard grim slurp libnotify
     bluez bluetui impala wireplumber pipewire pipewire-pulse pipewire-alsa
     pipewire-jack gst-plugin-pipewire libpulse playerctl pavucontrol
