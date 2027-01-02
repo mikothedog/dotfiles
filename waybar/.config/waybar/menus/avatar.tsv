@@ -3,4 +3,5 @@ MikoTask	waybar/scripts/mikotask-toggle.sh
 MikoCodex	waybar/scripts/mikocodex-toggle.sh
 Sentinel	waybar/scripts/sentinel-toggle.sh
 MikoAI	waybar/scripts/mikoai-toggle.sh
+MikoDoctor	waybar/scripts/mikodoctor-toggle.sh
 Theme Switcher	waybar/scripts/right-group.py	pick-theme

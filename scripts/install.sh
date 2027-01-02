@@ -18,7 +18,8 @@ on first setup or preserve the current palette on later runs.
   -h, --help       Show this help
 
 For missing local projects, --workstation accepts SENTINEL_GIT_URL and
-MOUSE_BATTERY_GIT_URL. Use SSH or a Git credential helper for private repos.
+MOUSE_BATTERY_GIT_URL. MIKODOCTOR_GIT_URL requires MIKODOCTOR_REV (full commit).
+Use SSH or a Git credential helper for private repos.
 Existing checkouts stay at their current revisions.
 EOF
 }
@@ -65,9 +66,9 @@ done
     die '--backups requires package setup'
 
 # Keep optional repository locations out of package and build environments.
-export -n SENTINEL_GIT_URL MOUSE_BATTERY_GIT_URL
+export -n SENTINEL_GIT_URL MOUSE_BATTERY_GIT_URL MIKODOCTOR_GIT_URL MIKODOCTOR_REV
 if [[ $profile == workstation ]]; then
-    for key in SENTINEL_GIT_URL MOUSE_BATTERY_GIT_URL; do
+    for key in SENTINEL_GIT_URL MOUSE_BATTERY_GIT_URL MIKODOCTOR_GIT_URL; do
         url=${!key-}
         if [[ ${url,,} =~ ^https?://[^/]*@ ||
               $url =~ ://[^/]*:[^/]*@ || $url == *[?#]* ]]; then
@@ -90,9 +91,40 @@ lock=--exclusive
 if $preview; then lock=--shared; fi
 flock -n "$lock" 9 || die 'Another installation is running'
 
-modules=(fastfetch ghostty hyprland mako nvim opencode rofi shared-assets
-         spotify-launcher starship theme tmux waybar yazi zsh)
-if $backups; then modules+=(pre-yay); fi
+# Shared, non-executable inventory. Validate all rows before running anything.
+desktop=() desktop_aur=() workstation=() workstation_aur=() multilib=()
+modules=() backup_modules=() backup_packages=() project=() optional=()
+system=() work_system=() user=()
+declare -A seen=()
+inventory=$scripts/install/inventory.tsv
+[[ -f $inventory && ! -L $inventory ]] || die 'Missing installation inventory'
+[[ $(stat -c %s -- "$inventory") -le 131072 && $(tail -c1 -- "$inventory" | wc -l) == 1 ]] ||
+    die 'Expected a small, newline-terminated inventory'
+while IFS= read -r row || [[ -n $row ]]; do
+    group=${row%%$'\t'*}
+    value=${row#*$'\t'}
+    [[ $group != "$row" ]] || die 'Expected a tab-separated inventory'
+    case $group in
+        project) [[ $value =~ ^(go|rust)/[a-z0-9][a-z0-9-]{0,127}@[a-f0-9]{40}$ ]] || die 'Bad project pin' ;;
+        optional) [[ $value =~ ^(sentinel|mouse-battery|mikodoctor)$ ]] || die 'Unknown private project' ;;
+        desktop|desktop_aur|workstation|workstation_aur|multilib|backup_packages|modules|backup_modules|system|user|work_system)
+            [[ $value =~ ^[a-z0-9][a-z0-9_+.-]{0,127}$ ]] || die 'Invalid inventory name' ;;
+        *) die 'Unknown inventory group' ;;
+    esac
+    [[ ! -v seen[$row] ]] || die 'Duplicate inventory row'
+    seen[$row]=1
+    declare -n destination=$group
+    destination+=("$value")
+    unset -n destination
+done < "$inventory"
+for group in desktop desktop_aur workstation workstation_aur multilib backup_packages modules backup_modules system user work_system project optional; do
+    declare -n destination=$group
+    (( ${#destination[@]} )) || die "Missing inventory group $group"
+    unset -n destination
+done
+system_units=("${system[@]}")
+user_units=("${user[@]}")
+if $backups; then modules+=("${backup_modules[@]}"); fi
 stow_args=(-d "$root" -t "$HOME" "${modules[@]}")
 script_args=(-d "$root" -t "$HOME/scripts" --ignore='^install$' scripts)
 current=$HOME/.local/state/theme/current
@@ -126,15 +158,12 @@ install_yay() (
     makepkg -si --needed
 )
 
-system_units=(bluetooth.service systemd-timesyncd.service fstrim.timer paccache.timer)
-user_units=(pipewire.socket pipewire-pulse.service wireplumber.service mako.service)
 install_packages() {
     [[ -f /etc/arch-release ]] || die 'The package and service setup requires Arch Linux'
-    source "$scripts/install/packages.sh"
     if [[ $profile == workstation ]]; then
         desktop+=("${workstation[@]}")
         desktop_aur+=("${workstation_aur[@]}")
-        system_units+=(ollama.service)
+        system_units+=("${work_system[@]}")
         if pacman-conf --repo-list | grep -Fxq multilib; then
             desktop+=("${multilib[@]}")
         else
@@ -216,21 +245,35 @@ install_project() {
             return
         fi
         run mkdir -p "${dir%/*}"
-        if [[ -n $revision ]]; then
+        if [[ $project == rust/mikodoctor ]]; then
+            if [[ ! $revision =~ ^[a-f0-9]{40}$ || ! $url =~ ^(https://|ssh://|git@)[^[:space:]]+$ ]]; then
+                printf 'Skipping MikoDoctor (provide a private Git URL and full revision).\n'
+                return
+            fi
+            printf ' + git clone --revision %s -- <configured URL> %q\n' "$revision" "$dir"
+            if ! $preview && ! git clone --revision "$revision" -- "$url" "$dir" 9<&- 2>/dev/null; then
+                printf 'Skipping MikoDoctor (private source unavailable).\n'
+                return
+            fi
+        elif [[ -n $revision ]]; then
             run git clone --revision "$revision" -- "$url" "$dir"
         else
             printf ' + git clone -- <configured URL> %q\n' "$dir"
             if ! $preview; then git clone -- "$url" "$dir" 9<&-; fi
         fi
+    elif [[ $project == rust/mikodoctor && ( -L $dir || ! -d $dir/.git ) ]]; then
+        printf 'Skipping MikoDoctor (expected a local Git checkout).\n'
+        return
     elif [[ -e $dir/.git ]]; then
-        if [[ -n $revision ]]; then
+        if [[ -n $revision || ( $project == rust/mikodoctor && -n $url ) ]]; then
             origin=$(git -C "$dir" config --get remote.origin.url || true)
             origin=${origin/#git@github.com:/https://github.com/}
+            url=${url/#git@github.com:/https://github.com/}
             if [[ ${origin%.git} != "${url%.git}" ]]; then
                 printf 'Skipping %s (different Git remote).\n' "$dir" >&2
                 return
             fi
-            if [[ $(git -C "$dir" rev-parse HEAD) != "$revision" ]]; then
+            if [[ -n $revision && $(git -C "$dir" rev-parse HEAD) != "$revision" ]]; then
                 printf 'Skipping %s (different revision).\n' "$dir" >&2
                 return
             fi
@@ -255,6 +298,15 @@ install_project() {
 
     run cargo build --release --locked --manifest-path "$dir/Cargo.toml" --target-dir "$dir/target" --bin "$name"
     local binary=$dir/target/release/$name
+    # Older checkouts can use the standard binary link. Never run an ignored helper.
+    if [[ $project == rust/mikodoctor && -f $dir/install-local.sh &&
+          -x $dir/install-local.sh && ! -L $dir/install-local.sh ]] &&
+        git -C "$dir" ls-files --error-unmatch -- install-local.sh &>/dev/null; then
+        if ! run "$dir/install-local.sh"; then
+            printf 'Skipping optional MikoDoctor integration. Review the local paths.\n' >&2
+        fi
+        return
+    fi
     if [[ ! -e $bin && ! -L $bin ]]; then
         run ln -sT "$binary" "$bin"
     elif [[ ! $bin -ef $binary ]]; then
@@ -283,7 +335,19 @@ if [[ $profile != dotfiles-only ]]; then
     run sudo systemctl enable "${system_units[@]}"
     # Write the login-time links even when there is no user bus yet.
     run systemctl --user --root=/ enable "${user_units[@]}"
-    if [[ $profile == workstation ]]; then source "$scripts/install/repos.sh"; fi
+    if [[ $profile == workstation ]]; then
+        for pin in "${project[@]}"; do
+            path=${pin%@*}
+            install_project "$path" "https://github.com/mikothedog/${path##*/}.git" "${pin#*@}"
+        done
+        for app in "${optional[@]}"; do
+            case $app in
+                sentinel) install_project rust/sentinel "${SENTINEL_GIT_URL:-}" ;;
+                mouse-battery) install_project rust/mouse-battery "${MOUSE_BATTERY_GIT_URL:-}" ;;
+                mikodoctor) install_project rust/mikodoctor "${MIKODOCTOR_GIT_URL:-}" "${MIKODOCTOR_REV:-}" ;;
+            esac
+        done
+    fi
     install_plugins
     if [[ -n $kwallet_pam ]]; then configure_kwallet_pam; fi
 fi

@@ -1,4 +1,4 @@
-"""Report the default network connection and transmit throughput to Waybar."""
+"""Report network connections and default-route transmit throughput to Waybar."""
 
 from html import escape
 import json
@@ -54,6 +54,33 @@ def default_route():
     return None
 
 
+def is_wireless(iface):
+    return any((NET / iface / entry).exists() for entry in ("phy80211", "wireless"))
+
+
+def secondary_route(primary):
+    if primary is None:
+        return None
+    primary_is_wifi = is_wireless(primary["dev"])
+    for family, probe in zip(("-4", "-6"), PROBES):
+        for route in read_json("ip", "-j", family, "route", "show", "default") or []:
+            iface = route.get("dev")
+            if (not iface or iface == primary["dev"] or "linkdown" in route.get("flags", [])
+                    or is_wireless(iface) == primary_is_wifi):
+                continue
+            try:
+                if (NET / iface / "carrier").read_text().strip() != "1":
+                    continue
+                if primary_is_wifi and (NET / iface / "type").read_text().strip() != "1":
+                    continue
+            except OSError:
+                continue
+            routes = read_json("ip", "-j", family, "route", "get", probe, "oif", iface)
+            if routes and routes[0].get("prefsrc", routes[0].get("src")):
+                return routes[0]
+    return None
+
+
 def bus_call(path, interface, method):
     result = read_json("busctl", "--system", "--auto-start=no", "--json=short",
                        "call", IWD, path, interface, method)
@@ -64,8 +91,12 @@ def property_value(properties, key):
     return properties.get(key, {}).get("data")
 
 
+def iwd_objects():
+    return bus_call("/", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects")
+
+
 def iwd_link(iface):
-    objects = bus_call("/", "org.freedesktop.DBus.ObjectManager", "GetManagedObjects")
+    objects = iwd_objects()
     for path, interfaces in objects.items():
         if property_value(interfaces.get(IWD + ".Device", {}), "Name") != iface:
             continue
@@ -158,37 +189,47 @@ def short_label(value, limit):
     return escape(value)
 
 
-def snapshot(throughput, route, wifi):
-    manager = ("Right-click toggles Wi-Fi through NetworkManager."
-               if shutil.which("nmcli") else "Wi-Fi toggle requires NetworkManager.")
+def snapshot(throughput, route, wifi, secondary=None):
+    toggle_hint = "Right-click toggles Wi-Fi through iwd."
     if route is None:
         throughput.reset()
-        return {"text": "󰤮 OFFLINE", "tooltip": "No usable default route\n" + manager,
+        return {"text": "󰤮 OFFLINE", "tooltip": "No usable default route\n" + toggle_hint,
                 "class": "disconnected"}
 
     iface = route["dev"]
     name = short_label(label_text(iface.upper()), 8)
     speed = rate_label(throughput.sample(iface))
-    fields = [f"Interface: {iface}", f"IP: {route.get('prefsrc', route.get('src'))}"]
-    if route.get("gateway"):
-        fields.append(f"Gateway: {route['gateway']}")
+    fields = []
+    connections = (route, secondary) if secondary else (route,)
+    for connection in connections:
+        interface_label = "Default route" if secondary and connection is route else "Interface"
+        fields.extend((f"{interface_label}: {connection['dev']}",
+                       f"IP: {connection.get('prefsrc', connection.get('src'))}"))
+        if connection.get("gateway"):
+            fields.append(f"Gateway: {connection['gateway']}")
+        if secondary:
+            fields.append("")
     if wifi is not None:
         ssid, bssid, strength = wifi
         label = label_text(ssid) if ssid else "WI-FI"
         shown_ssid = short_label(label, 11)
         signal = f"{strength}%" if strength is not None else "—"
-        text = f" {shown_ssid} · {name}\n{signal} · UP: {speed}"
+        if secondary:
+            uplink = "Wi-Fi" if is_wireless(iface) else "LAN"
+            text = f" {shown_ssid} · 󰈀 LAN\n{signal} · {uplink} UP: {speed}"
+        else:
+            text = f" {shown_ssid} · {name}\n{signal} · UP: {speed}"
         if ssid:
             fields.append(f"SSID: {label}")
         if strength is not None:
             fields.append(f"Signal: {strength}%")
         if bssid:
             fields.append(f"BSSID: {bssid}")
-        state = "wifi"
+        state = "wifi-ethernet" if secondary else "wifi"
     else:
         text = f"󰈀 {name} · CONNECTED\nUP: {speed} · LAN"
         state = "wired"
-    fields.append(manager)
+    fields.append(toggle_hint)
     return {"text": text, "tooltip": escape("\n".join(fields)), "class": state}
 
 
@@ -203,7 +244,7 @@ def route_events():
 
 def watch():
     throughput = Throughput()
-    previous = route = wifi = None
+    previous = route = secondary = wifi = None
     refresh = signal_refresh = 0
     try:
         events = route_events()
@@ -213,15 +254,17 @@ def watch():
         now = time.monotonic()
         if now >= refresh:
             route = default_route()
+            secondary = secondary_route(route)
             refresh = now + (60 if events else 4)
             signal_refresh = 0
         if now >= signal_refresh:
             wifi = None
-            if route and any((NET / route["dev"] / entry).exists()
-                             for entry in ("phy80211", "wireless")):
-                wifi = wireless_link(route["dev"])
+            for connection in (route, secondary):
+                if connection and is_wireless(connection["dev"]):
+                    wifi = wireless_link(connection["dev"])
+                    break
             signal_refresh = now + 4
-        card = snapshot(throughput, route, wifi)
+        card = snapshot(throughput, route, wifi, secondary)
         if card != previous:
             print(json.dumps(card), flush=True)
             previous = card
@@ -246,17 +289,80 @@ def open_settings():
             os.execvp("ghostty", ["ghostty", "+new-window", "-e", app])
 
 
-def toggle_wifi():
-    if shutil.which("nmcli") is None:
-        return
+def notify_wifi(title, message=""):
     try:
-        state = output(("nmcli", "--wait", "3", "-t", "-f", "WIFI", "general")).strip()
-        if state in ("enabled", "disabled"):
-            new_state = "off" if state == "enabled" else "on"
-            subprocess.run(("nmcli", "--wait", "5", "radio", "wifi", new_state),
-                           timeout=6, check=True)
+        subprocess.run(("notify-send", "--app-name=Waybar", "--icon=network-wireless",
+                        title, escape(message)), timeout=3, check=True)
     except (OSError, subprocess.SubprocessError) as error:
-        print(f"Waybar Wi-Fi toggle: {error}", file=sys.stderr)
+        print(f"Waybar Wi-Fi notification: {error}", file=sys.stderr)
+
+
+def set_iwd_power(path, interface, enabled):
+    subprocess.run(("busctl", "--system", "--auto-start=no", "set-property",
+                    IWD, path, interface, "Powered", "b", "true" if enabled else "false"),
+                   capture_output=True, text=True, timeout=5, check=True)
+
+
+def notify_wifi_connection(device_paths):
+    deadline = time.monotonic() + 10
+    while True:
+        objects = iwd_objects()
+        devices = [objects.get(path, {}) for path in device_paths]
+        for interfaces in devices:
+            station = interfaces.get(IWD + ".Station", {})
+            if property_value(station, "State") == "connected":
+                path = property_value(station, "ConnectedNetwork")
+                network = objects.get(path, {}).get(IWD + ".Network", {})
+                ssid = property_value(network, "Name")
+                notify_wifi("Wi-Fi connected", f"Connected to {ssid}" if ssid else "")
+                return
+        # Another click may have switched Wi-Fi off while it was connecting.
+        if objects and all(property_value(device.get(IWD + ".Device", {}), "Powered") is False
+                           for device in devices):
+            return
+        if time.monotonic() >= deadline:
+            notify_wifi("Wi-Fi enabled", "No Wi-Fi connection yet.")
+            return
+        time.sleep(0.5)
+
+
+def toggle_wifi():
+    device_interface = IWD + ".Device"
+    adapter_interface = IWD + ".Adapter"
+    objects = iwd_objects()
+    devices = {
+        path: interfaces[device_interface]
+        for path, interfaces in objects.items()
+        if device_interface in interfaces
+    }
+    if not devices:
+        notify_wifi("Wi-Fi toggle failed", "iwd did not report a Wi-Fi device.")
+        return
+
+    blocked_adapters = {
+        path for path, interfaces in objects.items()
+        if property_value(interfaces.get(adapter_interface, {}), "Powered") is False
+    }
+    enable = not any(property_value(device, "Powered") and
+                     property_value(device, "Adapter") not in blocked_adapters
+                     for device in devices.values())
+    try:
+        if enable:
+            for path in {property_value(device, "Adapter") for device in devices.values()} & blocked_adapters:
+                set_iwd_power(path, adapter_interface, True)
+        for path, device in devices.items():
+            if enable or property_value(device, "Powered"):
+                set_iwd_power(path, device_interface, enable)
+    except (OSError, subprocess.SubprocessError) as error:
+        detail = (getattr(error, "stderr", None) or str(error)).strip()
+        print(f"Waybar Wi-Fi toggle: {detail}", file=sys.stderr)
+        notify_wifi("Wi-Fi toggle failed", detail)
+        return
+
+    if enable:
+        notify_wifi_connection(devices)
+    else:
+        notify_wifi("Wi-Fi disconnected", "Wi-Fi is off.")
 
 
 if __name__ == "__main__":

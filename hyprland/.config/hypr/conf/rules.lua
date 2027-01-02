@@ -5,7 +5,7 @@ local colors = require("conf/theme")
 hl.window_rule({
 	name = "miko-drawers",
 	match = {
-		class = "^io[.]github[.]mikothedog[.](mikocal|mikocodex|mikotask|mikoai|sentinel)$",
+		class = "^io[.]github[.]mikothedog[.](mikocal|mikocodex|mikotask|mikoai|sentinel|mikodoctor)$",
 	},
 	float = true,
 	size = { "monitor_w*0.42", "monitor_h*0.6" },

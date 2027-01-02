@@ -18,7 +18,7 @@ git clone https://github.com/mikothedog/dotfiles.git ~/dotfiles
 ```
 
 The installer runs a full Pacman upgrade, builds yay if missing and installs
-the [desktop packages](scripts/install/packages.sh) including Waybar from the AUR.
+the [desktop packages](scripts/install/inventory.tsv) including Waybar from the AUR.
 Review the package prompts as they appear. It initializes the Neovim submodule,
 stows the modules below, renders and checks every palette, compiles the three
 Waybar modules and installs tmux and Yazi plugins. The first run selects Vesper.
@@ -53,7 +53,7 @@ whole-directory links. See [Personalize](#personalize) for wallpapers and local 
 
 ### Personal apps
 
-`--workstation` clones missing projects at the [recorded commits](scripts/install/repos.sh)
+`--workstation` clones missing projects at the [recorded commits](scripts/install/inventory.tsv)
 using Git's detached checkout mode. It builds MikoCal, MikoTask and MikoCodex
 under `~/dev/projects/rust` with `cargo build --release --locked` and links the
 release binaries into `~/.local/bin`. Existing Rust commands take precedence.
@@ -69,7 +69,7 @@ projects under `~/dev/projects`, outside the dotfiles checkout.
 
 The installer skips modified checkouts, conflicting remotes and revisions that
 differ from the recorded commit. To upgrade a pinned app, update its checkout
-and the matching commit in `scripts/install/repos.sh` together.
+and the matching commit in `scripts/install/inventory.tsv` together.
 
 ## Packages
 
@@ -280,3 +280,15 @@ Preview changes with `stow -nRv -t "$HOME" waybar`, apply with
 `stow -Rv -t "$HOME" waybar` or remove links with `stow -Dv -t "$HOME" waybar`.
 Substitute another package as needed. For missing colors run `theme build`, select a palette,
 then check `theme check` and `hyprctl configerrors`.
+
+### Optional MikoDoctor
+
+Workstation setup accepts a clean local Git checkout at
+`~/dev/projects/rust/mikodoctor` or a separately supplied `MIKODOCTOR_GIT_URL`
+and full `MIKODOCTOR_REV` for a fresh clone. Keep both outside this repository.
+Use SSH or a credential helper. Without access the installer skips the app.
+The avatar menu opens the user-local binary. No timer is enabled.
+
+The installer reads one group and one value per line in the tab-separated
+inventory. Public project values use `language/name@commit`. Keep optional
+sources, mount settings, personal images and credentials outside this file.
